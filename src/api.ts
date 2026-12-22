@@ -1,0 +1,373 @@
+import express, { Request, Response } from "express";
+import { z } from "zod";
+import { randomUUID } from "node:crypto";
+import { resolve } from "node:path";
+import {
+  Actor,
+  Fault,
+  access,
+  fail,
+  identify,
+  point,
+  pool,
+  role,
+  token,
+  tx,
+  uuid,
+} from "./core";
+import {
+  create,
+  createSchema,
+  paySchema,
+  payment,
+  statusSchema,
+  transition,
+} from "./orders";
+import { accept, offers, ping, pingSchema } from "./riders";
+import { snapshot, stream } from "./tracking";
+import { ask, askSchema, delays } from "./support";
+export const app = express();
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.locals.id = randomUUID();
+  res.set("X-Request-ID", res.locals.id);
+  next();
+});
+const count = z.number().int().min(0).max(1000);
+const actorSchema = z.strictObject({
+  riders: count,
+  restaurants: count,
+  customers: count,
+  near: point,
+  rider_capacity: z.number().int().min(1).max(20).default(2),
+});
+async function provision(input: unknown) {
+  const b = actorSchema.parse(input);
+  return tx(async (db) => {
+    const result: Record<string, unknown[]> = {};
+    for (const [plural, kind] of [
+      ["riders", "rider"],
+      ["restaurants", "restaurant"],
+      ["customers", "customer"],
+    ] as const) {
+      const cap = kind === "rider" ? b.rider_capacity : 0;
+      const rows = (
+        await db.query(
+          `INSERT INTO actors(role,lat,lng,capacity) SELECT $1,least(90,greatest(-90,$2::float8+(i%17)*0.00003)),least(180,greatest(-180,$3::float8+(i%23)*0.00003)),$4 FROM generate_series(0,$5::int-1)i RETURNING id`,
+          [kind, b.near.lat, b.near.lng, cap, b[plural]],
+        )
+      ).rows;
+      if (cap && rows.length)
+        await db.query(
+          "INSERT INTO slots(rider_id,slot_no) SELECT id,n FROM unnest($1::uuid[]) id CROSS JOIN generate_series(1,$2) n",
+          [rows.map((r) => r.id), cap],
+        );
+      result[plural] = rows.map((r) => ({
+        id: r.id,
+        token: token(r.id, kind),
+        ...(cap ? { capacity: cap } : {}),
+      }));
+    }
+    return result;
+  });
+}
+export const spec = {
+  openapi: "3.1.0",
+  info: {
+    title: "Tomato Live",
+    version: "1.0.0",
+    description:
+      'Amounts use integer minor units. Riders become available on their first ping. Sign webhook raw bytes using hex HMAC-SHA256(secret, timestamp + "." + bytes). Accept timestamps within 300s. Replay returns 409. Stream with curl -N and the Authorization header.',
+  },
+  components: {
+    securitySchemes: {
+      bearer: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+    },
+  },
+  paths: {} as Record<string, Record<string, unknown>>,
+};
+const limits = process.env.ENABLE_RATE_LIMIT === "true";
+async function limit(key: string, max: number) {
+  if (!limits) return;
+  const r = await pool.query(
+    `INSERT INTO buckets VALUES($1,floor(extract(epoch FROM clock_timestamp())/60),1) ON CONFLICT(key) DO UPDATE SET period=excluded.period,n=CASE WHEN buckets.period=excluded.period THEN buckets.n+1 ELSE 1 END RETURNING n`,
+    [key],
+  );
+  if (r.rows[0].n > max) fail(429, "RATE_LIMITED");
+}
+type Handler = (r: Request, a: Actor, res: Response) => Promise<unknown>;
+function path(
+  method: "get" | "post",
+  url: string,
+  name: string,
+  handler: Handler,
+  opts: {
+    schema?: z.ZodType;
+    anonymous?: boolean;
+    status?: number;
+    raw?: boolean;
+    sse?: boolean;
+  } = {},
+) {
+  const id = url.replace(/:(\w+)/g, "{$1}");
+  const parameters: unknown[] = Array.from(url.matchAll(/:(\w+)/g), (m) => ({
+    name: m[1],
+    in: "path",
+    required: true,
+    schema: { type: "string", format: "uuid" },
+  }));
+  for (const [test, h] of [
+    [name === "createOrder", "Idempotency-Key"],
+    [opts.raw, "X-Signature"],
+    [opts.sse, "Last-Event-ID"],
+  ] as const)
+    if (test)
+      parameters.push({
+        name: h,
+        in: "header",
+        required: !opts.sse,
+        schema: { type: "string" },
+      });
+  spec.paths[id] ??= {};
+  spec.paths[id][method] = {
+    operationId: name,
+    parameters,
+    security: opts.anonymous ? [] : [{ bearer: [] }],
+    ...(opts.schema
+      ? {
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": { schema: z.toJSONSchema(opts.schema) },
+            },
+          },
+        }
+      : {}),
+    responses: {
+      [opts.status || 200]: {
+        description: "Success",
+        content: {
+          [opts.sse ? "text/event-stream" : "application/json"]: {
+            schema: { type: opts.sse ? "string" : "object" },
+          },
+        },
+      },
+      ...Object.fromEntries(
+        [400, 401, 403, 404, 409, 413, 415, 422, 429, 500, 503].map((code) => [
+          code,
+          {
+            description:
+              "Structured error with code, message, request_id and details",
+          },
+        ]),
+      ),
+    },
+  };
+  app[method](url, async (req, res) => {
+    if (name === "provisionActors" && process.env.ENABLE_EVAL !== "true")
+      fail(404, "NOT_FOUND");
+    const a = opts.anonymous ? undefined : identify(req.get("Authorization"));
+    await limit(
+      (a?.sub || req.socket.remoteAddress) + ":" + name,
+      name === "askSupport" ? 20 : name === "provisionActors" ? 30 : 600,
+    );
+    if (method === "post") {
+      const hasBody =
+        Number(req.get("Content-Length") || 0) > 0 ||
+        !!req.get("Transfer-Encoding");
+      if (hasBody && !req.is("application/json"))
+        fail(415, "UNSUPPORTED_MEDIA");
+      await new Promise<void>((ok, bad) =>
+        (opts.raw
+          ? express.raw({
+              type: "application/json",
+              limit: "64kb",
+              inflate: false,
+            })
+          : express.json({ limit: "64kb", strict: true }))(req, res, (e) =>
+          e ? bad(e) : ok(),
+        ),
+      );
+    }
+    const data = await handler(req, a as Actor, res);
+    if (!opts.sse) res.status(opts.status || 200).json(data);
+  });
+}
+const param = (r: Request, k: string) => uuid.parse(r.params[k]);
+path("get", "/health/live", "live", async () => ({ live: true }), {
+  anonymous: true,
+});
+path(
+  "get",
+  "/health/ready",
+  "ready",
+  async () => {
+    const h = (
+      await pool.query(
+        "SELECT max(at) AS worker_at,coalesce(max(at)>clock_timestamp()-interval '20 seconds',false) AS ready FROM heartbeat",
+      )
+    ).rows[0];
+    if (!h.ready) fail(503, "WORKER_UNAVAILABLE");
+    return h;
+  },
+  { anonymous: true },
+);
+path(
+  "post",
+  "/api/eval/actors",
+  "provisionActors",
+  async (r) => provision(r.body),
+  { anonymous: true, schema: actorSchema },
+);
+path(
+  "post",
+  "/api/orders",
+  "createOrder",
+  (r, a) => create(a, r.get("Idempotency-Key"), r.body),
+  { schema: createSchema, status: 201 },
+);
+path(
+  "post",
+  "/api/orders/:id/status",
+  "changeStatus",
+  (r, a) => transition(a, param(r, "id"), r.body),
+  { schema: statusSchema },
+);
+path(
+  "post",
+  "/api/payments/webhook",
+  "paymentWebhook",
+  (r) => payment(r.body || Buffer.alloc(0), r.get("X-Signature")),
+  { raw: true, anonymous: true, schema: paySchema },
+);
+path(
+  "post",
+  "/api/riders/:id/location",
+  "pingRider",
+  (r, a) => ping(a, param(r, "id"), r.body),
+  { schema: pingSchema },
+);
+path("get", "/api/riders/:id/offers", "listOffers", (r, a) =>
+  offers(a, param(r, "id")),
+);
+path(
+  "post",
+  "/api/riders/:id/offers/:offerId/accept",
+  "acceptOffer",
+  (r, a) => {
+    z.strictObject({}).parse(r.body ?? {});
+    return accept(a, param(r, "id"), param(r, "offerId"));
+  },
+);
+path("get", "/api/orders/:id", "getOrder", (r, a) =>
+  tx(async (db) => {
+    await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+    const s = await snapshot(db, param(r, "id"));
+    access(a, s);
+    return s;
+  }),
+);
+path(
+  "get",
+  "/api/orders/:id/track",
+  "trackOrder",
+  (r, a, res) => stream(r, res, a, param(r, "id")),
+  { sse: true },
+);
+path("post", "/api/support/ask", "askSupport", (r, a) => ask(a, r.body), {
+  schema: askSchema,
+});
+path("get", "/api/admin/delays", "adminDelays", (r, a) =>
+  delays(
+    a,
+    z.coerce
+      .number()
+      .int()
+      .nonnegative()
+      .parse(r.query.page || 0),
+  ),
+);
+path("get", "/api/admin/zones", "zonePressure", async (_r, a) => {
+  role(a, "admin");
+  return {
+    zones: (
+      await pool.query(
+        "SELECT *,CASE WHEN hot THEN 'accelerate_due_jobs' ELSE 'normal_poll' END AS decision FROM zone_pressure ORDER BY ratio DESC",
+      )
+    ).rows,
+  };
+});
+path("get", "/api/admin/metrics", "metrics", async (_r, a) => {
+  role(a, "admin");
+  return (
+    await pool.query(
+      "SELECT (SELECT count(*) FROM heartbeat WHERE at>now()-interval '20 seconds') AS workers,(SELECT greatest(0,extract(epoch FROM now()-min(run_at))) FROM jobs) AS queue_lag_seconds,(SELECT count(*) FROM positions WHERE last_seen_at<=now()-interval '60 seconds') AS stale_positions,(SELECT count(*) FROM slots WHERE num_nonnulls(order_id,offer_id)>0) AS held_slots",
+    )
+  ).rows[0];
+});
+app.get("/openapi.json", (_r, res) => res.json(spec));
+app.get("/docs", (_r, res) =>
+  res
+    .type("html")
+    .send(
+      '<!doctype html><title>Tomato Live API</title><link rel="stylesheet" href="/docs-assets/swagger-ui.css"><div id="swagger-ui"></div><script src="/docs-assets/swagger-ui-bundle.js"></script><script>SwaggerUIBundle({url:"/openapi.json",dom_id:"#swagger-ui"})</script>',
+    ),
+);
+app.use(
+  "/docs-assets",
+  express.static(resolve("node_modules/swagger-ui-dist")),
+);
+app.use(() => fail(404, "NOT_FOUND"));
+app.use(
+  (
+    err: Error & { status?: number; code?: string },
+    _req: Request,
+    res: Response,
+    _next: express.NextFunction,
+  ) => {
+    if (res.headersSent) {
+      res.end();
+      return;
+    }
+    const status =
+      err instanceof Fault
+        ? err.http
+        : err instanceof z.ZodError
+          ? 422
+          : err.status || 500;
+    const code =
+      err instanceof Fault
+        ? err.code
+        : (
+            {
+              400: "INVALID_JSON",
+              413: "BODY_TOO_LARGE",
+              415: "UNSUPPORTED_MEDIA",
+              422: "VALIDATION_FAILED",
+            } as Record<number, string>
+          )[status] || "INTERNAL_ERROR";
+    if (status >= 500)
+      console.error(
+        JSON.stringify({
+          request_id: res.locals.id,
+          event: "request_error",
+          code: err.code || code,
+        }),
+      );
+    if (status === 429)
+      res.set("Retry-After", String(60 - (Math.floor(Date.now() / 1000) % 60)));
+    res
+      .status(status)
+      .json({
+        error: {
+          code,
+          message: err instanceof Fault ? err.message : code,
+          request_id: res.locals.id,
+          details:
+            err instanceof z.ZodError
+              ? err.issues.map((i) => ({ path: i.path, message: i.message }))
+              : [],
+        },
+      });
+  },
+);

@@ -1,0 +1,1224 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tomato Live",
+    "version": "1.0.0",
+    "description": "Amounts use integer minor units. Riders become available on their first ping. Sign webhook raw bytes using hex HMAC-SHA256(secret, timestamp + \".\" + bytes). Accept timestamps within 300s. Replay returns 409. Stream with curl -N and the Authorization header."
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "live",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "ready",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/eval/actors": {
+      "post": {
+        "operationId": "provisionActors",
+        "parameters": [],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "riders": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "restaurants": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "customers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "near": {
+                    "type": "object",
+                    "properties": {
+                      "lat": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90
+                      },
+                      "lng": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      }
+                    },
+                    "required": [
+                      "lat",
+                      "lng"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "rider_capacity": {
+                    "default": 2,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  }
+                },
+                "required": [
+                  "riders",
+                  "restaurants",
+                  "customers",
+                  "near",
+                  "rider_capacity"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "operationId": "createOrder",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "restaurant_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "price": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 2147483647
+                        },
+                        "unit_price": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 2147483647
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "quantity"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "total": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "delivery_location": {
+                    "type": "object",
+                    "properties": {
+                      "lat": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90
+                      },
+                      "lng": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      }
+                    },
+                    "required": [
+                      "lat",
+                      "lng"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "restaurant_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/status": {
+      "post": {
+        "operationId": "changeStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PLACED",
+                      "ACCEPTED",
+                      "READY",
+                      "PICKED_UP",
+                      "DELIVERED",
+                      "CANCELLED"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/payments/webhook": {
+      "post": {
+        "operationId": "paymentWebhook",
+        "parameters": [
+          {
+            "name": "X-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "payment.succeeded"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "order_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 2147483647
+                      }
+                    },
+                    "required": [
+                      "order_id",
+                      "amount"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "data"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/riders/{id}/location": {
+      "post": {
+        "operationId": "pingRider",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "recorded_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "sequence": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lng"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/riders/{id}/offers": {
+      "get": {
+        "operationId": "listOffers",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/riders/{id}/offers/{offerId}/accept": {
+      "post": {
+        "operationId": "acceptOffer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "offerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "operationId": "getOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/track": {
+      "get": {
+        "operationId": "trackOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/support/ask": {
+      "post": {
+        "operationId": "askSupport",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "order_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "order_id",
+                  "question"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/admin/delays": {
+      "get": {
+        "operationId": "adminDelays",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/admin/zones": {
+      "get": {
+        "operationId": "zonePressure",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    },
+    "/api/admin/metrics": {
+      "get": {
+        "operationId": "metrics",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "401": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "403": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "404": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "409": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "413": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "415": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "422": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "429": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "500": {
+            "description": "Structured error with code, message, request_id and details"
+          },
+          "503": {
+            "description": "Structured error with code, message, request_id and details"
+          }
+        }
+      }
+    }
+  }
+}

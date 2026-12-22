@@ -1,0 +1,91 @@
+{
+  "profile": "saturation",
+  "seed": 71,
+  "count": 300,
+  "riders": 100,
+  "capacity": 2,
+  "workers": 2,
+  "period": 0,
+  "environment": "darwin arm64 v23.10.0",
+  "commit": "HEAD",
+  "at_boundary": {
+    "paid": 0,
+    "ready": 0,
+    "offered": 0,
+    "accepted": 0,
+    "delivered": 0,
+    "cancelled": 0,
+    "waiting": 0,
+    "in_progress": 0,
+    "timed_out": 0,
+    "submitted": 0,
+    "failed": 0,
+    "elapsed_s": 0.034,
+    "saturation": {
+      "paid": 300,
+      "ready": 300,
+      "offered": 200,
+      "accepted": 200,
+      "delivered": 0,
+      "cancelled": 0,
+      "waiting": 100,
+      "in_progress": 200,
+      "timed_out": 0,
+      "submitted": 300,
+      "failed": 0,
+      "elapsed_s": 1.517
+    }
+  },
+  "final": {
+    "paid": 300,
+    "ready": 300,
+    "offered": 300,
+    "accepted": 300,
+    "delivered": 300,
+    "cancelled": 0,
+    "waiting": 0,
+    "in_progress": 0,
+    "timed_out": 0,
+    "submitted": 300,
+    "failed": 0,
+    "elapsed_s": 32.521
+  },
+  "drain_s": 32.521,
+  "completed_per_s": 9.224808585221856,
+  "api_ms": {
+    "n": 12691,
+    "p50": 1.44470800000272,
+    "p95": 47.92787500000122,
+    "p99": 118.40745799999968
+  },
+  "ready_offer_ms": {
+    "n": 300,
+    "p50": 88.577,
+    "p95": 10190.993,
+    "p99": 10367.93
+  },
+  "ready_accept_ms": {
+    "n": 300,
+    "p50": 295.763,
+    "p95": 10393.485,
+    "p99": 10549.66
+  },
+  "ping_sse_ms": {
+    "n": 16,
+    "p50": 6,
+    "p95": 137,
+    "p99": 137
+  },
+  "queue_lag_ms": {
+    "n": 32,
+    "p50": 0,
+    "p95": 87.606,
+    "p99": 152.619
+  },
+  "peak_held": 200,
+  "retries": 0,
+  "faults": false,
+  "ignored_offers": 0,
+  "violations": [],
+  "failures": []
+}

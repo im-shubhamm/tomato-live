@@ -1,0 +1,28 @@
+name: backend
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      pg:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: ci_fixture_only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:ci_fixture_only@localhost:5432/postgres
+      ENABLE_EVAL: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "WEBHOOK_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: npm ci && npm run lint && npm run build
+      - run: node dist/main.js spec | diff - docs/openapi.json
+      - run: node scripts/rehearse.cjs && node scripts/rehearse.cjs
+      - run: node scripts/rehearse.cjs scripts/sim.cjs fast
+      - if: github.event_name == 'workflow_dispatch'
+        run: node scripts/rehearse.cjs scripts/sim.cjs eval

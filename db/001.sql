@@ -1,0 +1,26 @@
+CREATE TABLE actors(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), role text NOT NULL CHECK(role IN ('customer','restaurant','rider','admin')), lat float8 NOT NULL, lng float8 NOT NULL, capacity int NOT NULL DEFAULT 0 CHECK(capacity BETWEEN 0 AND 20));
+CREATE TABLE positions(rider_id uuid PRIMARY KEY REFERENCES actors,lat float8 NOT NULL CHECK(abs(lat)<=90),lng float8 NOT NULL CHECK(abs(lng)<=180),last_seen_at timestamptz NOT NULL,recorded_at timestamptz NOT NULL,sequence bigint);
+CREATE TABLE orders(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), customer_id uuid NOT NULL REFERENCES actors, restaurant_id uuid NOT NULL REFERENCES actors, rider_id uuid REFERENCES actors, status text NOT NULL DEFAULT 'PLACED' CHECK(status IN ('PLACED','ACCEPTED','READY','PICKED_UP','DELIVERED','CANCELLED')), payment_status text NOT NULL DEFAULT 'UNPAID' CHECK(payment_status IN ('UNPAID','PAID')), total int NOT NULL CHECK(total>0),pickup jsonb NOT NULL,dropoff jsonb NOT NULL,refund_review boolean NOT NULL DEFAULT false,created_at timestamptz NOT NULL DEFAULT clock_timestamp(),updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),ready_at timestamptz,version int NOT NULL DEFAULT 0);
+CREATE INDEX active_deliveries ON orders(rider_id,id) WHERE status IN ('READY','PICKED_UP');
+CREATE TABLE order_items(order_id uuid REFERENCES orders, line int, name text NOT NULL, quantity int NOT NULL CHECK(quantity>0), price int NOT NULL CHECK(price>0), PRIMARY KEY(order_id,line));
+CREATE TABLE idempotency(customer_id uuid REFERENCES actors,key text, digest text NOT NULL,response jsonb,PRIMARY KEY(customer_id,key));
+CREATE TABLE payments(id text PRIMARY KEY,order_id uuid UNIQUE REFERENCES orders,digest text NOT NULL,amount int NOT NULL,created_at timestamptz DEFAULT clock_timestamp());
+CREATE TABLE history(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,order_id uuid REFERENCES orders,actor_id uuid REFERENCES actors,previous text,status text NOT NULL,at timestamptz DEFAULT clock_timestamp());
+CREATE INDEX history_order ON history(order_id,id);
+CREATE TABLE jobs(order_id uuid PRIMARY KEY REFERENCES orders,run_at timestamptz NOT NULL DEFAULT clock_timestamp(),token uuid, round int NOT NULL DEFAULT 1,reason text NOT NULL DEFAULT 'NEW', failures int NOT NULL DEFAULT 0);
+CREATE INDEX due_jobs ON jobs(run_at);
+CREATE TABLE offers(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),order_id uuid NOT NULL REFERENCES orders,rider_id uuid NOT NULL REFERENCES actors, round int NOT NULL,distance_m float8 NOT NULL,state text NOT NULL CHECK(state IN ('PENDING','ACCEPTED','EXPIRED','CANCELLED')),created_at timestamptz NOT NULL,expires_at timestamptz NOT NULL,accepted_at timestamptz,CHECK(expires_at=created_at+interval '30 seconds'),CHECK(accepted_at IS NULL OR accepted_at<expires_at));
+CREATE UNIQUE INDEX pending_order ON offers(order_id) WHERE state='PENDING';
+CREATE INDEX rider_offers ON offers(rider_id) WHERE state='PENDING';
+CREATE INDEX attempts ON offers(order_id, round,rider_id);
+CREATE TABLE slots(rider_id uuid REFERENCES actors,slot_no int CHECK(slot_no>0), offer_id uuid UNIQUE REFERENCES offers,order_id uuid UNIQUE REFERENCES orders,PRIMARY KEY(rider_id,slot_no),CHECK(num_nonnulls(offer_id,order_id)<=1));
+CREATE TABLE assignments(order_id uuid PRIMARY KEY REFERENCES orders,rider_id uuid NOT NULL REFERENCES actors,offer_id uuid UNIQUE NOT NULL REFERENCES offers,assigned_at timestamptz NOT NULL,released_at timestamptz);
+CREATE TABLE events(order_id uuid REFERENCES orders,version int,kind text NOT NULL,body jsonb NOT NULL,at timestamptz DEFAULT clock_timestamp(),PRIMARY KEY(order_id,version));
+CREATE INDEX events_retention ON events(at);
+CREATE TABLE heartbeat(id uuid PRIMARY KEY,at timestamptz NOT NULL);
+CREATE TABLE buckets(key text PRIMARY KEY, period bigint NOT NULL,n int NOT NULL);
+CREATE TABLE capacity_audit(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,rider_id uuid NOT NULL, slot_no int NOT NULL,reserved boolean NOT NULL,occupied boolean NOT NULL,at timestamptz NOT NULL DEFAULT clock_timestamp());
+CREATE FUNCTION audit_slot() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+ INSERT INTO capacity_audit(rider_id,slot_no,reserved,occupied) VALUES(NEW.rider_id,NEW.slot_no,NEW.offer_id IS NOT NULL,NEW.order_id IS NOT NULL);
+ RETURN NEW; END $$;
+CREATE TRIGGER slot_changes AFTER UPDATE ON slots FOR EACH ROW EXECUTE FUNCTION audit_slot();

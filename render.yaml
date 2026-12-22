@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: tomato-live
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health/ready
+    preDeployCommand: node dist/main.js migrate
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: {name: tomato-db, property: connectionString}
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: ENABLE_EVAL
+        value: "false"
+      - key: SPATIAL_ENGINE
+        value: postgis
+databases:
+  - name: tomato-db
+    databaseName: tomato
+    plan: basic-1gb

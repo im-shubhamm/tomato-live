@@ -1,0 +1,28 @@
+{
+  "name": "tomato-live",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "migrate": "node dist/main.js migrate",
+    "worker": "node dist/main.js worker",
+    "test": "npm run build && node scripts/rehearse.cjs",
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters"
+  },
+  "dependencies": {
+    "express": "5.1.0",
+    "jsonwebtoken": "9.0.2",
+    "pg": "8.19.0",
+    "swagger-ui-dist": "5.32.0",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/jsonwebtoken": "9.0.10",
+    "@types/node": "22.18.8",
+    "@types/pg": "8.18.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  }
+}

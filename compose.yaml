@@ -1,0 +1,51 @@
+x-service: &service
+  build: .
+  environment: &env
+    DATABASE_URL: postgresql://tomato:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db/tomato
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+    WEBHOOK_SECRET: ${WEBHOOK_SECRET:?set WEBHOOK_SECRET}
+    ENABLE_EVAL: ${ENABLE_EVAL:-false}
+    ENABLE_BATCHING: ${ENABLE_BATCHING:-false}
+    ENABLE_SURGE: ${ENABLE_SURGE:-false}
+    ENABLE_RATE_LIMIT: ${ENABLE_RATE_LIMIT:-false}
+    MODEL_API_KEY: ${MODEL_API_KEY:-}
+    MODEL_NAME: ${MODEL_NAME:-gpt-4o-mini}
+    SPATIAL_ENGINE: postgis
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: tomato
+      POSTGRES_DB: tomato
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [tomato-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U tomato -d tomato]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *service
+    command: [migrate]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *service
+    command: [combined]
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:${PORT:-8080}:8080"]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://localhost:8080/health/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  worker:
+    <<: *service
+    command: [worker]
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+volumes:
+  tomato-db:
