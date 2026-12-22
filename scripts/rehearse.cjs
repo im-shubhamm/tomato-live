@@ -66,6 +66,7 @@ async function run() {
             "tests/provider.test.cjs",
             "tests/stream.test.cjs",
             "tests/delays.test.cjs",
+            "tests/release.test.cjs",
           ],
       { env: process.env, stdio: "inherit" },
     );

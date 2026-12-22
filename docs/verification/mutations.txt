@@ -1,0 +1,81 @@
+double assignment disabled exit 1
+Isolated database tomato_run_26fa7b9d2e
+✖ assignment storage rejects a second rider for the same order (187.384125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.89075
+
+✖ failing tests:
+
+test at tests/release.test.cjs:11:1
+✖ assignment storage rejects a second rider for the same order (187.384125ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection: second rider must be rejected by the unique order assignment
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async TestContext.<anonymous> (/private/var/folders/sy/73w590m17qx7szxh45tl14p40000gn/T/tomato-mutations-byOvEo/tests/release.test.cjs:15:2)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:297:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects'
+  }
+
+double assignment restored exit 0
+Isolated database tomato_run_192eabf8ab
+✔ assignment storage rejects a second rider for the same order (187.348958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.028541
+
+capacity disabled exit 1
+Isolated database tomato_run_b74212360a
+✖ capacity 1, cancellation and accept contention (998.19175ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1058.914292
+
+✖ failing tests:
+
+test at tests/edges.test.cjs:95:3
+✖ capacity 1, cancellation and accept contention (998.19175ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 1
+
+      at TestContext.<anonymous> (/private/var/folders/sy/73w590m17qx7szxh45tl14p40000gn/T/tomato-mutations-byOvEo/tests/edges.test.cjs:108:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:297:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual'
+  }
+
+capacity restored exit 0
+Isolated database tomato_run_def52882f1
+✔ capacity 1, cancellation and accept contention (1060.730583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1198.987625

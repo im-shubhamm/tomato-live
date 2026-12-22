@@ -52,24 +52,7 @@ scripts/compose.sh run --rm --no-deps -e FRESH_DB=true -v "$PWD/tests:/app/tests
 scripts/compose.sh exec -T db psql -U tomato -d tomato < db/invariants.sql
 ```
 
-## Evaluator checklist
-
-| Area | Implementation | Local evidence | External verification |
-|---|---|---|---|
-| M1 JWT and provisioning | src/core.ts, src/api.ts | 300 customers, own-resource denials, admin operations | Pending |
-| M2 orders and idempotency | src/orders.ts | 50 concurrent requests return the original 201 body, cancellation and terminal cleanup | Pending |
-| M3 locations | src/riders.ts, db/postgis.sql | Stale/future/out-of-order pings, 10,000 seeded locations and GiST plan | Pending |
-| M4 dispatch | src/worker.ts, src/riders.ts | Two-worker contention, 30s expiry, losing/winning accepts, capacities 1 and 2 | Pending |
-| M5 tracking | src/tracking.ts | Cross-replica snapshot, location, ETA and terminal stream, replay tests | Public proxy pending |
-| M6 payments | src/orders.ts | Raw bytes, timestamps, replay race, amount mismatch, late payment | Pending |
-| M7 support | src/support.ts | Deterministic and mocked tool-calling modes, fabricated output, missing tools, outage | Real provider pending |
-| G1 simulation | scripts/sim.cjs | 300 over 120s with drain, saturation, raw percentile reports | Pending |
-| G2 invariants | db/invariants.sql, tests/ | Slot audit, constraint and lifecycle checks throughout runs | Pending |
-| Batching | src/tracking.ts | Two distinct offers and two deliveries, route test | Pending |
-| Surge | src/surge.ts | Backlog with zero free slots enters hot state | Pending |
-| Rate limiting | src/api.ts | Shared limit across two replicas, actor isolation and recovery | Pending |
-
-[Run reports](docs/runs/) · [checkpoint log](docs/progress.md) · [curl reference](docs/api.md) · [deployment and walkthrough](docs/operations.md)
+[Evaluator checklist](docs/checklist.md) · [Run reports](docs/runs/) · [checkpoint log](docs/progress.md) · [curl reference](docs/api.md) · [deployment and walkthrough](docs/operations.md)
 
 ## State and access
 
@@ -88,6 +71,7 @@ stateDiagram-v2
   [*] --> PLACED
   PLACED --> ACCEPTED: paid
   ACCEPTED --> READY
+  READY --> DISPATCH_FAILED: deadline while unassigned
   READY --> PICKED_UP: assigned rider
   PICKED_UP --> DELIVERED
   PLACED --> CANCELLED
@@ -111,7 +95,7 @@ sequenceDiagram
 
 Creation acquires the unique customer/key row before creating the order. Equivalent normalized price aliases hash identically. The first validated response persists. A conflicting hash receives 409. The mock trusts submitted price in minor units. A production catalog should resolve prices from restaurant item IDs.
 
-Business transactions take the order lock first, followed by the job, existing offer, rider capacity lock and slot where applicable. New offers and assignments commit with the slot mutation. The capacity lock is the actor row, separate from the position row. Ping locks active orders by UUID before updating position. The database enforces at most one pending offer and one assignment per order. The fixed slot count limits combined reservations and occupied orders. The queue alone would leave two workers able to race the final assignment.
+Business transactions take the order lock first, followed by the job, existing offer, rider capacity lock and slot where applicable. New offers and assignments commit with the slot mutation. The capacity lock is the actor row, separate from the position row. Ping upserts the position and queues active-order tracking in one SQL statement. The worker takes order locks with SKIP LOCKED and coalesces pings into the latest location. A status transition flushes queued location updates under its existing order lock. The database enforces at most one pending offer and one assignment per order. The fixed slot count limits combined reservations and occupied orders. The queue alone would leave two workers able to race the final assignment.
 
 Worker claims use eight-second leases and a fresh UUID. Processing locks and rechecks the current lease. Each expiry releases a slot in its transaction, with another due job to try the next rider. After exhausting a round, candidates become eligible again. A crashed lease expires using database time. A delayed accept checks clock_timestamp() after waiting on the order, job, offer and capacity locks. An expired hold can persist until the consumer recovers, but its offer immediately disappears from polling. An accepted offer retries successfully without another assignment. Transient deadlocks and serialization failures retry up to three times. Persistent job errors retry at capped backoff.
 
@@ -129,21 +113,21 @@ Position upserts maintain one row per rider. Idle pings write no event history. 
 
 Only tracking history expires automatically after 24 hours. Financial events, idempotency, transitions, attempts, capacity audit and assignments persist for reconciliation. Set a business retention policy and archive them before pruning. Daily order volume of 50,000 averages 0.58 creates/s. Peak demand and spatial skew determine operational capacity.
 
-## Measured results
+## Verification results
 
-Seed 71, synthetic coordinates near Bengaluru, native PostgreSQL 14, 100 riders and two slots each. Rider movement advances 85% of the remaining distance on each five-second tick. A simulated pickup or delivery can complete on that tick. Rider polling adds 220–400 ms of jitter. The simulator polls all riders independently, so poll requests dominate the API sample. Its service calls use HTTP and SSE. A separate observer reads PostgreSQL for reporting and invariant checks.
+| Check | Local result |
+|---|---|
+| Dispatch cutoff | Terminal DISPATCH_FAILED, invisible offers, no remaining slot or job, admin evidence. Default 15 minutes. |
+| Minimal order | Restaurant ID and total accepted with seeded dropoff. Unpriced item lines return 422. |
+| One-customer burst | 300 concurrent creates, one restaurant, 300 deliveries with shared limits enabled. |
+| Controlled ping p95, order locked | 97.1 ms before, 5.3 ms after. Sampled lock waits fell from 40/40 to 0/40. |
+| Controlled ping p95, unlocked | 5.6 ms before, 5.0 ms after, 40 samples per run. |
+| Double assignment mutation | Removing the unique order assignment allowed the second rider and failed the assertion. Restoring it passed. |
+| Capacity mutation | Provisioning an extra slot produced two offers for capacity one and failed the assertion. Restoring it passed. |
+| Evaluator and saturation | 300 orders per run. The saturation assertion requires exactly 200 assignments with 100 waiting before releases resume. |
 
-| Local run | At submission boundary | After drain | p95 first offer | p95 acceptance | p95 ping to SSE |
-|---|---|---|---:|---:|---:|
-| Evaluator baseline | 268 delivered, 32 in progress | 300/300, 15.36 s drain | 146 ms | 430 ms | 4 ms, n=24 |
-| Evaluator, all bonuses | 267 delivered, 33 in progress | 300/300, 16.00 s drain | 163 ms | 464 ms | 6 ms, n=24 |
-| Saturation, releases held | 200 assigned, 100 waiting | 300/300 | 10.19 s including capacity wait | 10.39 s | 137 ms, n=16 |
-| Fault injection | 5 accepted at 1.02 s | 8/8, one timeout, one accepted-offer retry | 171 ms | 30.43 s | 51 ms, n=22 |
+The controlled ping experiment deliberately held the order row for about 80 ms. It establishes a lock dependency under contention. The historical evaluator ping p95 of 189 ms also included connection queuing and other requests. Use each revision's evaluator report to compare end-to-end latencies under load. [Before](docs/verification/ping-before.txt) · [After](docs/verification/ping-final.txt) · [Mutation output](docs/verification/mutations.txt)
 
-Every listed run recorded zero invariant violations and zero unexpected API failures. Saturation queueing explains the long offer tail while slots were held. The all-bonus run reported p95 ping request latency of 357 ms while Docker image work also ran on the same machine. Ping-to-SSE measures receipt at the subscriber after recorded ping receipt, using one host clock. It excludes client-side queuing before that receipt. The initial baseline briefly shared its database with a later edge-test run and recorded four heartbeats at finish. The all-bonus run used a fresh database with two workers. These results do not establish a surge speedup. The machine-readable files include sample sizes and the full latency distributions.
+Run `scripts/verify-release.sh` on a clean HEAD for tests and all eight load scenarios. It writes logs and JSON metrics to `docs/verification/final/<commit>/`, outside the tracked source tree. The Git note attached to the tested commit contains the final output. Retrieve it with `git notes --ref=verification show HEAD`. Fresh databases preserve earlier runs. The simulator uses public HTTP and SSE, five-second rider movement ticks and an independent SQL invariant observer. The burst profile submits all 300 creates concurrently. The normal evaluator spaces 300 submissions over 120 seconds, then measures its drain.
 
-The API trusts mock pricing and uses a fixed-speed ETA with bounded smoothing of repeated observations (20% of prior deviation, capped at 30 seconds). The model adapter was exercised against a local mock. A live provider, public deployment, public proxy measurement and repository unlock eligibility require external verification.
-
-The default profile delivered 200/200 in 74.96 seconds. With the same seed and no releases, surge and baseline each reached the 200-slot ceiling. Their p95 READY-to-first-offer times including capacity wait were 9.76 s and 10.19 s. This single pair includes different machine activity. The PostGIS build, readiness, backup restore and local API passed separately. [PostGIS plan](docs/spatial-plan-postgis.txt) · [integration output](docs/postgis-tests.tap) · [bonus output](docs/postgis-bonuses.tap)
-
-The final isolated two-worker baseline delivered 269 orders by 120 seconds and all 300 by 134.96 seconds. P95 first offer was 135 ms, explicit acceptance 450 ms, and ping-to-SSE 22 ms across 24 events. The observer recorded zero invariant violations. [Final baseline](docs/runs/baseline-isolated-0e491319.json)
+DISPATCH_TIMEOUT_SECONDS defaults to 900. Each READY order stores its deadline. A failed dispatch releases its reservation, records refund review for a paid order and stays visible to operations. For supported pricing shapes, proxy configuration and worker recovery see the [API contract](docs/api.md) and [runbook](docs/operations.md). Public link and external model verification require a deployed service and credentials.

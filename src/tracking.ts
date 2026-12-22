@@ -50,7 +50,9 @@ export function route(start: Point, trips: Trip[]) {
 }
 export async function snapshot(db: DB, id: string) {
   const o = await order(db, id);
-  const terminal = ["DELIVERED", "CANCELLED"].includes(o.status);
+  const terminal = ["DELIVERED", "CANCELLED", "DISPATCH_FAILED"].includes(
+    o.status,
+  );
   const p =
     o.rider_id && !terminal
       ? (
@@ -191,7 +193,12 @@ export async function stream(
       )
     )
       res.end();
-    if (s.status === "DELIVERED" || s.status === "CANCELLED") res.end();
+    if (
+      s.status === "DELIVERED" ||
+      s.status === "CANCELLED" ||
+      s.status === "DISPATCH_FAILED"
+    )
+      res.end();
   }
   let fresh = initial.latest_location?.fresh,
     eta = initial.eta_seconds;
@@ -298,4 +305,30 @@ export async function refreshRoute(db: DB, rider: string) {
         length(p as Point, path) < length(p as Point, ordinary),
     ],
   );
+}
+
+// Caller owns the order lock. Coalesce queued pings to its latest committed position.
+export async function flushLocation(db: DB, id: string) {
+  const removed = await db.query(
+    "DELETE FROM location_updates WHERE order_id=$1",
+    [id],
+  );
+  if (
+    removed.rowCount &&
+    (
+      await db.query(
+        "SELECT 1 FROM orders WHERE id=$1 AND status IN ('READY','PICKED_UP') AND rider_id IS NOT NULL",
+        [id],
+      )
+    ).rowCount
+  )
+    await event(db, id, "location");
+}
+export async function drainLocations() {
+  await tx(async (db) => {
+    const batch = await db.query(
+      "SELECT o.id FROM orders o JOIN (SELECT DISTINCT order_id FROM (SELECT order_id FROM location_updates ORDER BY id LIMIT 128) q) d ON o.id=d.order_id ORDER BY o.id LIMIT 16 FOR UPDATE OF o SKIP LOCKED",
+    );
+    for (const row of batch.rows) await flushLocation(db, row.id);
+  });
 }

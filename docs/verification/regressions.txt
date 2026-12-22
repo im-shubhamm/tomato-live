@@ -1,0 +1,23 @@
+Isolated database tomato_run_043dd9f40e
+✔ order contract, 50 concurrent creates, payment replay, auth, tracking and terminal release (377.15125ms)
+✔ database clock after lock wait, real timeout and next nearest rider (30515.141042ms)
+✔ late payment, terminal guard, malformed JSON, disabled privileged fields, admin access (450.104334ms)
+✔ delay classification records baseline, deadline and terminal refund review (413.247542ms)
+✔ timestamp ordering, first ping, freshness boundaries, fenced worker recovery (2307.632666ms)
+✔ capacity 1, cancellation and accept contention (938.423167ms)
+✔ capacity 2, cancellation and accept contention (931.770083ms)
+✔ payment versus restaurant, state edges and grounded support cases (1530.067708ms)
+✔ exact dispatch radius and outside boundary on the selected earth model (77.242292ms)
+✔ server renders model intent and falls back for invented claims, missing tools and outage (183.0655ms)
+✔ minimal body uses seeded dropoff and explicit total or item price (242.59575ms)
+✔ assignment storage rejects a second rider for the same order (151.49775ms)
+✔ unassigned READY deadline withdraws offer, releases slot and persists terminal admin evidence (288.986041ms)
+✔ resume after assignment, stale ETA during silence, token expiry and retained-history reset (4331.691875ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31470.202541

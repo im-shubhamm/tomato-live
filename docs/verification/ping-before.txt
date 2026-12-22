@@ -1,0 +1,3 @@
+Isolated database tomato_run_56fdccb58e
+{"order_lock_held":false,"samples":40,"observed_lock_waits":0,"p50_ms":2.78387500000008,"p95_ms":5.558041000000003,"p99_ms":17.193750000000023}
+{"order_lock_held":true,"samples":40,"observed_lock_waits":40,"p50_ms":90.35095799999999,"p95_ms":97.13691700000004,"p99_ms":241.9204159999997}

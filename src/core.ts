@@ -19,6 +19,12 @@ export const radius = z.coerce
   .positive()
   .max(100000)
   .parse(process.env.RADIUS_M || 5000);
+export const dispatchSeconds = z.coerce
+  .number()
+  .int()
+  .min(1)
+  .max(604800)
+  .parse(process.env.DISPATCH_TIMEOUT_SECONDS || 900);
 export const database = required("DATABASE_URL");
 export const pool = new Pool({
   connectionString: database,
@@ -75,6 +81,15 @@ export async function migrate() {
     ) {
       await db.query(readFileSync("db/003.sql", "utf8"));
       await db.query("INSERT INTO migrations VALUES(3,$1)", [spatial]);
+    }
+    if (
+      !(await db.query("SELECT 1 FROM migrations WHERE version=4")).rowCount
+    ) {
+      await db.query("SELECT set_config('tomato.dispatch_seconds',$1,true)", [
+        String(dispatchSeconds),
+      ]);
+      await db.query(readFileSync("db/004.sql", "utf8"));
+      await db.query("INSERT INTO migrations VALUES(4,$1)", [spatial]);
     }
   });
 }

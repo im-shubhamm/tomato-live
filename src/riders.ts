@@ -9,32 +9,40 @@ export const pingSchema = point.extend({
 export async function ping(a: Actor, id: string, input: unknown) {
   own(a, id);
   const b = pingSchema.parse(input);
-  return tx(async (db) => {
-    const now = (await db.query("SELECT clock_timestamp() AS now")).rows[0]
-      .now as Date;
-    const recorded = b.recorded_at ? new Date(b.recorded_at) : now;
-    if (+recorded > +now + 5000) fail(422, "FUTURE_POSITION");
-    const active = (
-      await db.query(
-        "SELECT id FROM orders WHERE rider_id=$1 AND status IN ('READY','PICKED_UP') ORDER BY id FOR UPDATE",
-        [id],
-      )
-    ).rows;
-    const r = await db.query(
-      `INSERT INTO positions(rider_id,lat,lng,last_seen_at,recorded_at,sequence) VALUES($1,$2,$3,LEAST($4::timestamptz,$5::timestamptz),$5,$6) ON CONFLICT(rider_id) DO UPDATE SET lat=excluded.lat,lng=excluded.lng,last_seen_at=excluded.last_seen_at,recorded_at=excluded.recorded_at,sequence=coalesce(excluded.sequence,positions.sequence)
- WHERE excluded.recorded_at>positions.recorded_at AND (excluded.sequence IS NULL OR positions.sequence IS NULL OR excluded.sequence>positions.sequence)`,
-      [id, b.lat, b.lng, now, recorded, b.sequence ?? null],
-    );
-    if (r.rowCount) for (const o of active) await event(db, o.id, "location");
-    return { server_timestamp: now, applied: !!r.rowCount };
-  });
+  const result = await pool.query(
+    `
+    WITH receipt AS MATERIALIZED (
+      SELECT statement_timestamp() AS now,coalesce($4::timestamptz,statement_timestamp()) AS recorded
+    ), applied AS (
+      INSERT INTO positions(rider_id,lat,lng,last_seen_at,recorded_at,sequence)
+      SELECT $1,$2,$3,least(now,recorded),recorded,$5 FROM receipt
+      WHERE recorded<=now+interval '5 seconds'
+      ON CONFLICT(rider_id) DO UPDATE SET lat=excluded.lat,lng=excluded.lng,
+        last_seen_at=excluded.last_seen_at,recorded_at=excluded.recorded_at,
+        sequence=coalesce(excluded.sequence,positions.sequence)
+      WHERE excluded.recorded_at>positions.recorded_at AND
+        (excluded.sequence IS NULL OR positions.sequence IS NULL OR excluded.sequence>positions.sequence)
+      RETURNING rider_id
+    ), queued AS (
+      INSERT INTO location_updates(order_id)
+      SELECT o.id FROM orders o JOIN applied a ON a.rider_id=o.rider_id
+      WHERE o.status IN ('READY','PICKED_UP')
+    )
+    SELECT now AS server_timestamp,recorded>now+interval '5 seconds' AS future,
+      EXISTS(SELECT FROM applied) AS applied FROM receipt
+  `,
+    [id, b.lat, b.lng, b.recorded_at ?? null, b.sequence ?? null],
+  );
+  const { future, ...ack } = result.rows[0];
+  if (future) fail(422, "FUTURE_POSITION");
+  return ack;
 }
 export async function offers(a: Actor, id: string) {
   own(a, id);
   return {
     offers: (
       await pool.query(
-        "SELECT id AS offer_id,order_id FROM offers WHERE rider_id=$1 AND state='PENDING' AND expires_at>clock_timestamp() ORDER BY created_at",
+        "SELECT f.id AS offer_id,order_id FROM offers f JOIN orders o ON o.id=f.order_id WHERE o.dispatch_deadline>clock_timestamp() AND f.rider_id=$1 AND state='PENDING' AND expires_at>clock_timestamp() ORDER BY f.created_at",
         [id],
       )
     ).rows,
@@ -76,7 +84,7 @@ export async function accept(a: Actor, id: string, offerId: string) {
     if (!slot.rowCount) fail(409, "RESERVATION_LOST");
     const changed = await db.query(
       `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS at)
- UPDATE offers SET state='ACCEPTED',accepted_at=t.at FROM t WHERE id=$1 AND expires_at>t.at AND EXISTS (SELECT 1 FROM positions WHERE rider_id=$2 AND last_seen_at>t.at-interval '60 seconds') RETURNING accepted_at`,
+ UPDATE offers SET state='ACCEPTED',accepted_at=t.at FROM t WHERE id=$1 AND expires_at>t.at AND (SELECT dispatch_deadline FROM orders WHERE id=offers.order_id)>t.at AND EXISTS (SELECT 1 FROM positions WHERE rider_id=$2 AND last_seen_at>t.at-interval '60 seconds') RETURNING accepted_at`,
       [offerId, id],
     );
     if (!changed.rowCount) {
@@ -86,6 +94,15 @@ export async function accept(a: Actor, id: string, offerId: string) {
           [offerId],
         )
       ).rows[0].expired;
+      if (
+        await db
+          .query(
+            "SELECT 1 FROM orders WHERE id=$1 AND dispatch_deadline<=clock_timestamp()",
+            [o.id],
+          )
+          .then((r) => r.rowCount)
+      )
+        fail(409, "DISPATCH_FAILED");
       fail(409, expired ? "OFFER_EXPIRED" : "RIDER_OFFLINE");
     }
     await db.query(

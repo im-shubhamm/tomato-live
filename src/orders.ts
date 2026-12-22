@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   Actor,
   DB,
+  dispatchSeconds,
   access,
   fail,
   order,
@@ -12,7 +13,7 @@ import {
   tx,
   uuid,
 } from "./core";
-import { event, refreshRoute } from "./tracking";
+import { event, refreshRoute, flushLocation } from "./tracking";
 const money = z.number().int().positive().max(2147483647);
 const item = z.strictObject({
   name: z.string().trim().min(1).max(120),
@@ -144,9 +145,10 @@ export async function transition(a: Actor, id: string, input: unknown) {
     role(a, ...roles);
     if (status === "ACCEPTED" && o.payment_status !== "PAID")
       fail(409, "PAYMENT_REQUIRED");
+    if (o.rider_id) await flushLocation(db, o.id);
     await db.query(
-      "UPDATE orders SET status=$2,updated_at=clock_timestamp(),ready_at=CASE WHEN $2='READY' THEN clock_timestamp() ELSE ready_at END,refund_review=refund_review OR ($2='CANCELLED' AND payment_status='PAID') WHERE id=$1",
-      [id, status],
+      "UPDATE orders SET status=$2,updated_at=clock_timestamp(),ready_at=CASE WHEN $2='READY' THEN statement_timestamp() ELSE ready_at END,dispatch_deadline=CASE WHEN $2='READY' THEN statement_timestamp()+$3*interval '1 second' ELSE dispatch_deadline END,refund_review=refund_review OR ($2='CANCELLED' AND payment_status='PAID') WHERE id=$1",
+      [id, status, dispatchSeconds],
     );
     await db.query(
       "INSERT INTO history(order_id,actor_id,previous,status) VALUES($1,$2,$3,$4)",

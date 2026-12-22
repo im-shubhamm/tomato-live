@@ -31,3 +31,8 @@ jobs:
         env: {ENABLE_BATCHING: 'true', ENABLE_SURGE: 'true', ENABLE_RATE_LIMIT: 'true', FRESH_DB: 'true'}
       - run: node scripts/rehearse.cjs --test tests/recovery.test.cjs
         env: {REHEARSAL_MODE: api, FRESH_DB: 'true'}
+      - run: node scripts/rehearse.cjs --test tests/proxy.test.cjs
+        env: {ENABLE_RATE_LIMIT: 'true', TRUSTED_PROXY_CIDRS: '127.0.0.1/32'}
+      - run: node scripts/rehearse.cjs --test tests/proxy.test.cjs
+        env: {ENABLE_RATE_LIMIT: 'true'}
+      - run: node scripts/mutations.cjs

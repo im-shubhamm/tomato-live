@@ -30,6 +30,18 @@ import { requests, examples, errors } from "./contract";
 import { counters } from "./metrics";
 export const app = express();
 app.disable("x-powered-by");
+const proxies = (process.env.TRUSTED_PROXY_CIDRS || "")
+  .split(",")
+  .map((v) => v.trim())
+  .filter(Boolean);
+if (proxies.some((v) => v.endsWith("/0") || v === "true"))
+  throw Error("Supply only the host ingress addresses");
+app.set("trust proxy", proxies);
+const trustedIngress = app.get("trust proxy fn");
+app.set(
+  "trust proxy",
+  (address: string, hop: number) => hop === 0 && trustedIngress(address, hop),
+);
 app.use((_req, res, next) => {
   res.locals.id = randomUUID();
   res.set("X-Request-ID", res.locals.id);
@@ -184,10 +196,11 @@ function path(
     if (name === "provisionActors" && process.env.ENABLE_EVAL !== "true")
       fail(404, "NOT_FOUND");
     const a = opts.anonymous ? undefined : identify(req.get("Authorization"));
-    await limit(
-      (a?.sub || req.socket.remoteAddress) + ":" + name,
-      name === "askSupport" ? 20 : name === "provisionActors" ? 30 : 600,
-    );
+    if (!["provisionActors", "paymentWebhook", "listOffers"].includes(name))
+      await limit(
+        (a?.sub || req.ip) + ":" + name,
+        name === "askSupport" ? 20 : name === "changeStatus" ? 1800 : 1200,
+      );
     if (method === "post") {
       const hasBody =
         Number(req.get("Content-Length") || 0) > 0 ||

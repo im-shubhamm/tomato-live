@@ -119,7 +119,12 @@ async function main() {
     customers,
     riders,
     restaurants: [k],
-  } = await actors(nr, count, near, 2);
+  } = await actors(
+    nr,
+    process.env.SINGLE_CUSTOMER === "true" ? 1 : count,
+    near,
+    2,
+  );
   const start = Date.now();
   async function rider(r, i) {
     let pos = { lat: near.lat + i * 0.000015, lng: near.lng + i * 0.00001 };
@@ -214,7 +219,7 @@ async function main() {
   for (let i = 0; i < count && !stop; i++) {
     const due = start + (i * period * 1000) / count;
     if (due > Date.now()) await sleep(due - Date.now());
-    const c = customers[i],
+    const c = customers[i % customers.length],
       drop = {
         lat: near.lat + 0.001 + rand() * 0.001,
         lng: near.lng + 0.001 + rand() * 0.001,
@@ -229,7 +234,8 @@ async function main() {
         if (i < Number(process.env.STREAMS || 8)) void observe(o.id, c);
       })().catch(safely),
     );
-    if (!period && i % 15 === 14) await Promise.all(tasks.slice(-15));
+    if (!period && process.env.SINGLE_CUSTOMER !== "true" && i % 15 === 14)
+      await Promise.all(tasks.slice(-15));
   }
   await Promise.all(tasks);
   const at_boundary = await boundary;
@@ -281,6 +287,9 @@ async function main() {
     riders: nr,
     capacity: 2,
     workers,
+    customers: customers.length,
+    restaurants: 1,
+    rate_limits: process.env.ENABLE_RATE_LIMIT === "true",
     period,
     environment: process.platform + " " + process.arch + " " + process.version,
     commit: revision(),
@@ -306,9 +315,11 @@ async function main() {
     violations,
     failures,
   };
-  fs.mkdirSync("docs/runs", { recursive: true });
+  const output = process.env.RUN_DIR || "docs/runs";
+  fs.mkdirSync(output, { recursive: true });
   fs.writeFileSync(
-    "docs/runs/" +
+    output +
+      "/" +
       (process.env.RUN_NAME || profile) +
       "-" +
       randomUUID().slice(0, 8) +

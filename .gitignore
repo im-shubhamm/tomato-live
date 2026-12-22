@@ -8,3 +8,4 @@ dist/
 *.key
 __pycache__/
 .DS_Store
+docs/verification/final/

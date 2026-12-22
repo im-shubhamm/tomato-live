@@ -47,12 +47,15 @@ export async function facts(db: DB, id: string, a: Actor) {
       ? "The rider can pick up the order."
       : "Dispatch is waiting for a rider to accept.",
     PICKED_UP: "The rider is delivering the order.",
+    DISPATCH_FAILED:
+      "Dispatch expired before a rider accepted. Operations can review the payment.",
     DELIVERED: "Delivery is complete.",
     CANCELLED: s.refund_review
       ? "Payment needs refund review."
       : "The order is closed.",
   };
-  if (s.status === "CANCELLED") reason = "UNKNOWN";
+  if (s.status === "DISPATCH_FAILED") reason = "DISPATCH_FAILED";
+  else if (s.status === "CANCELLED") reason = "UNKNOWN";
   else if (s.status === "DELIVERED") reason = "ON_TIME";
   else if (s.payment_status === "UNPAID") reason = "PAYMENT_PENDING";
   else if (s.rider_id && !s.latest_location?.fresh) reason = "RIDER_OFFLINE";

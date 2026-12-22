@@ -1,6 +1,6 @@
 import { DB, order, pool, radius, spatial, tx, uid } from "./core";
 import { pressure, surge } from "./surge";
-import { refreshRoute } from "./tracking";
+import { refreshRoute, event, drainLocations } from "./tracking";
 import { capacityLock } from "./orders";
 export const geoCondition =
   spatial === "postgis"
@@ -23,7 +23,7 @@ export async function processJob(db: DB, id: string, token: string) {
   if (!job) return;
   const schedule = async (reason: string, delay: number, nextRound = false) =>
     db.query(
-      "UPDATE jobs SET token=NULL,reason=$2,run_at=clock_timestamp()+$3*interval '1 millisecond',round=round+$4,failures=0 WHERE order_id=$1",
+      "UPDATE jobs SET token=NULL,reason=$2,run_at=least((SELECT dispatch_deadline FROM orders WHERE id=$1),clock_timestamp()+$3*interval '1 millisecond'),round=round+$4,failures=0 WHERE order_id=$1",
       [id, reason, delay, nextRound ? 1 : 0],
     );
   if (o.status !== "READY" || o.rider_id) {
@@ -36,6 +36,36 @@ export async function processJob(db: DB, id: string, token: string) {
       [id],
     )
   ).rows[0];
+  if (
+    (
+      await db.query(
+        "SELECT 1 FROM orders WHERE id=$1 AND dispatch_deadline<=clock_timestamp()",
+        [id],
+      )
+    ).rowCount
+  ) {
+    if (pending) {
+      await db.query("UPDATE offers SET state='EXPIRED' WHERE id=$1", [
+        pending.id,
+      ]);
+      await capacityLock(db, pending.rider_id);
+      await db.query("UPDATE slots SET offer_id=NULL WHERE offer_id=$1", [
+        pending.id,
+      ]);
+      await refreshRoute(db, pending.rider_id);
+    }
+    await db.query(
+      "UPDATE orders SET status='DISPATCH_FAILED',updated_at=clock_timestamp(),refund_review=(payment_status='PAID') WHERE id=$1",
+      [id],
+    );
+    await db.query(
+      "INSERT INTO history(order_id,previous,status) VALUES($1,'READY','DISPATCH_FAILED')",
+      [id],
+    );
+    await db.query("DELETE FROM jobs WHERE order_id=$1", [id]);
+    await event(db, id, "terminal");
+    return;
+  }
   if (pending) {
     if (pending.due) {
       await db.query("UPDATE offers SET state='EXPIRED' WHERE id=$1", [
@@ -49,10 +79,10 @@ export async function processJob(db: DB, id: string, token: string) {
       await schedule("OFFER_TIMEOUT", 0);
       return;
     }
-    await db.query("UPDATE jobs SET token=NULL,run_at=$2 WHERE order_id=$1", [
-      id,
-      pending.expires_at,
-    ]);
+    await db.query(
+      "UPDATE jobs SET token=NULL,run_at=least($2,(SELECT dispatch_deadline FROM orders WHERE id=$1)) WHERE order_id=$1",
+      [id, pending.expires_at],
+    );
     return;
   }
   const candidates = (
@@ -83,17 +113,21 @@ export async function processJob(db: DB, id: string, token: string) {
     if (!slot) continue;
     const offer = (
       await db.query(
-        `WITH t AS MATERIALIZED(SELECT clock_timestamp() AS at) INSERT INTO offers(order_id,rider_id,round,distance_m,state,created_at,expires_at) SELECT $1,$2,$3,$4,'PENDING',at,at+interval '30 seconds' FROM t RETURNING id,expires_at`,
+        `WITH t AS MATERIALIZED(SELECT clock_timestamp() AS at) INSERT INTO offers(order_id,rider_id,round,distance_m,state,created_at,expires_at) SELECT $1,$2,$3,$4,'PENDING',at,at+interval '30 seconds' FROM t WHERE at<(SELECT dispatch_deadline FROM orders WHERE id=$1) RETURNING id,expires_at`,
         [id, c.rider_id, job.round, eligible.distance],
       )
     ).rows[0];
+    if (!offer) {
+      await schedule("DEADLINE", 0);
+      return;
+    }
     await db.query(
       "UPDATE slots SET offer_id=$3 WHERE rider_id=$1 AND slot_no=$2",
       [c.rider_id, slot.slot_no, offer.id],
     );
     await refreshRoute(db, c.rider_id);
     await db.query(
-      "UPDATE jobs SET token=NULL,reason='AWAITING_RIDER',run_at=$2,failures=0 WHERE order_id=$1",
+      "UPDATE jobs SET token=NULL,reason='AWAITING_RIDER',run_at=least($2,(SELECT dispatch_deadline FROM orders WHERE id=$1)),failures=0 WHERE order_id=$1",
       [id, offer.expires_at],
     );
     return;
@@ -135,6 +169,7 @@ export async function worker() {
         );
         maintenance = Date.now() + 5000;
       }
+      await drainLocations();
       const claim =
         await pool.query(`WITH due AS (SELECT j.order_id FROM jobs j ${surge ? "JOIN orders o ON o.id=j.order_id LEFT JOIN zone_pressure z ON z.zone=dispatch_zone((o.pickup->>'lat')::float8,(o.pickup->>'lng')::float8)" : ""} WHERE run_at<=clock_timestamp() ORDER BY run_at ${surge ? "- CASE WHEN z.hot THEN interval '400 milliseconds' ELSE interval '0 seconds' END" : ""} LIMIT 8 FOR UPDATE OF j SKIP LOCKED)
  UPDATE jobs j SET token=gen_random_uuid(),run_at=clock_timestamp()+interval '8 seconds' FROM due WHERE j.order_id=due.order_id RETURNING j.order_id,j.token`);
