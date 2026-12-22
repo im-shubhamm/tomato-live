@@ -11,9 +11,12 @@ const {
   signed,
 } = require("./client.cjs");
 const assert = require("node:assert/strict"),
-  { randomUUID } = require("node:crypto");
+  { randomUUID, randomInt } = require("node:crypto");
 async function run() {
-  const p = { lat: 12.9716, lng: 77.5946 };
+  const p = {
+    lat: 12.9716 + randomInt(-40, 41) * 0.12,
+    lng: 77.5946 + randomInt(-40, 41) * 0.12,
+  };
   const docs = await fetch(base + "/docs");
   assert.equal(docs.status, 200);
   assert.match(await docs.text(), /SwaggerUIBundle/);
@@ -86,6 +89,18 @@ async function run() {
     let rider = r,
       off = first;
     if (process.env.SHOW_TIMEOUT === "true") {
+      const support = await ok("/api/support/ask", c, {
+        order_id: o.id,
+        question: "Why is it late?",
+      });
+      assert.equal(support.delay_reason, "AWAITING_RIDER");
+      console.log(
+        JSON.stringify({
+          stage: "first_offer_pending",
+          delay_reason: support.delay_reason,
+          evidence: support.evidence,
+        }),
+      );
       rider = s;
       off = await wait(s, 38);
       assert.equal(

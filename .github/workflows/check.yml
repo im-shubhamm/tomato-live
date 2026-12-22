@@ -29,3 +29,5 @@ jobs:
         run: node scripts/rehearse.cjs scripts/sim.cjs eval
       - run: node scripts/rehearse.cjs --test tests/bonus.test.cjs
         env: {ENABLE_BATCHING: 'true', ENABLE_SURGE: 'true', ENABLE_RATE_LIMIT: 'true', FRESH_DB: 'true'}
+      - run: node scripts/rehearse.cjs --test tests/recovery.test.cjs
+        env: {REHEARSAL_MODE: api, FRESH_DB: 'true'}

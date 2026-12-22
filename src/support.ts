@@ -27,8 +27,16 @@ export async function facts(db: DB, id: string, a: Actor) {
     )
   ).rows[0];
   const age = (+s.timestamp - +s.updated_at) / 1000;
-  let reason = "ON_TIME",
-    late = false;
+  const targets: Record<string, number> = {
+    PLACED: prep,
+    ACCEPTED: prep,
+    READY: dispatch,
+    PICKED_UP: delivery,
+  };
+  const target =
+    s.payment_status === "PAID" ? (targets[s.status] ?? null) : null;
+  const late = target !== null && age > target;
+  let reason = "ON_TIME";
   const next: Record<string, string> = {
     PLACED:
       s.payment_status === "UNPAID"
@@ -50,9 +58,7 @@ export async function facts(db: DB, id: string, a: Actor) {
   else if (s.rider_id && !s.latest_location?.fresh) reason = "RIDER_OFFLINE";
   else if (["PLACED", "ACCEPTED"].includes(s.status) && age > prep) {
     reason = "RESTAURANT_PREP_DELAY";
-    late = true;
   } else if (s.status === "READY" && !s.rider_id) {
-    late = age > dispatch;
     reason = history.pending
       ? "AWAITING_RIDER"
       : history.expired
@@ -62,10 +68,8 @@ export async function facts(db: DB, id: string, a: Actor) {
           : "UNKNOWN";
   } else if (s.status === "READY" && age > dispatch) {
     reason = "PICKUP_DELAY";
-    late = true;
   } else if (s.status === "PICKED_UP" && age > delivery) {
     reason = "IN_TRANSIT_DELAY";
-    late = true;
   }
   return {
     get_order_summary: {
@@ -80,7 +84,13 @@ export async function facts(db: DB, id: string, a: Actor) {
       fresh: s.latest_location?.fresh ?? null,
     },
     get_dispatch_history: { ...history, worker_reason: j?.reason || null },
-    classify_delay: { reason, target_exceeded: late },
+    classify_delay: {
+      reason,
+      target_exceeded: late,
+      target_seconds: target,
+      baseline_at: target === null ? null : s.updated_at,
+      elapsed_seconds: Math.max(0, Math.floor(age)),
+    },
   };
 }
 type Facts = Awaited<ReturnType<typeof facts>>;

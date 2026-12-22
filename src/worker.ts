@@ -12,7 +12,7 @@ const dist =
     : "earth_distance(ll_to_earth(p.lat,p.lng),ll_to_earth($1,$2))";
 const free =
   "EXISTS(SELECT 1 FROM slots s WHERE s.rider_id=p.rider_id AND s.order_id IS NULL AND s.offer_id IS NULL)";
-async function processJob(db: DB, id: string, token: string) {
+export async function processJob(db: DB, id: string, token: string) {
   const o = await order(db, id, true);
   const job = (
     await db.query(

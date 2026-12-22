@@ -1,0 +1,35 @@
+Isolated database tomato_run_265fecb307
+TAP version 13
+# Subtest: compatible second pickup, independent offers and both deliveries
+ok 1 - compatible second pickup, independent offers and both deliveries
+  ---
+  duration_ms: 662.87975
+  type: 'test'
+  ...
+# Subtest: shared limits, isolation and recovery
+ok 2 - shared limits, isolation and recovery
+  ---
+  duration_ms: 134.725125
+  type: 'test'
+  ...
+# Subtest: hot zone pressure and retry
+ok 3 - hot zone pressure and retry
+  ---
+  duration_ms: 4882.514169
+  type: 'test'
+  ...
+# Subtest: opposite-side pickup cannot displace the existing dropoff
+ok 4 - opposite-side pickup cannot displace the existing dropoff
+  ---
+  duration_ms: 165.720417
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6027.117128

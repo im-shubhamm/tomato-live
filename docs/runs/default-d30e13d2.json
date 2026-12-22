@@ -1,0 +1,133 @@
+{
+  "profile": "default",
+  "seed": 71,
+  "count": 200,
+  "riders": 100,
+  "capacity": 2,
+  "workers": 2,
+  "period": 60,
+  "environment": "darwin arm64 v23.10.0",
+  "commit": "e7826ec63615f8d0c5e420325221616aee1df5cb",
+  "at_boundary": {
+    "paid": 200,
+    "ready": 200,
+    "offered": 200,
+    "accepted": 200,
+    "delivered": 154,
+    "cancelled": 0,
+    "waiting": 0,
+    "in_progress": 46,
+    "timed_out": 0,
+    "submitted": 200,
+    "failed": 0,
+    "elapsed_s": 60.014
+  },
+  "final": {
+    "paid": 200,
+    "ready": 200,
+    "offered": 200,
+    "accepted": 200,
+    "delivered": 200,
+    "cancelled": 0,
+    "waiting": 0,
+    "in_progress": 0,
+    "timed_out": 0,
+    "submitted": 200,
+    "failed": 0,
+    "elapsed_s": 74.96
+  },
+  "drain_s": 14.959999999999994,
+  "completed_per_s": 2.6680896478121667,
+  "api_ms": {
+    "n": 25420,
+    "p50": 1.0283750000000964,
+    "p95": 45.24287499999991,
+    "p99": 218.3327500000014
+  },
+  "endpoint_ms": {
+    "/api/eval/actors": {
+      "n": 1,
+      "p50": 45.109875,
+      "p95": 45.109875,
+      "p99": 45.109875
+    },
+    "/api/riders/:id/location": {
+      "n": 1498,
+      "p50": 2.1263340000004973,
+      "p95": 609.9699590000018,
+      "p99": 991.6169169999994
+    },
+    "/api/riders/:id/offers": {
+      "n": 22513,
+      "p50": 0.9478750000052969,
+      "p95": 23.363665999997465,
+      "p99": 138.23137500000303
+    },
+    "/api/orders": {
+      "n": 200,
+      "p50": 3.651000000001659,
+      "p95": 99.77804099999776,
+      "p99": 726.4435420000009
+    },
+    "/api/payments/webhook": {
+      "n": 200,
+      "p50": 2.4933749999981956,
+      "p95": 47.212375000002794,
+      "p99": 179.1014589999977
+    },
+    "/api/orders/:id/status": {
+      "n": 800,
+      "p50": 2.3497500000012224,
+      "p95": 140.24579200000153,
+      "p99": 217.47429199999897
+    },
+    "/api/orders/:id/track": {
+      "n": 8,
+      "p50": 0.8737909999999829,
+      "p95": 5.450958000000014,
+      "p99": 5.450958000000014
+    },
+    "/api/riders/:id/offers/:id/accept": {
+      "n": 200,
+      "p50": 4.45662500000617,
+      "p95": 29.42708300000004,
+      "p99": 108.88491700000304
+    }
+  },
+  "estimated_eligible_ready_offer_ms": {
+    "n": 200,
+    "p50": 61.969,
+    "p95": 143.505,
+    "p99": 273.273
+  },
+  "ready_offer_ms": {
+    "n": 200,
+    "p50": 61.969,
+    "p95": 143.505,
+    "p99": 273.273
+  },
+  "ready_accept_ms": {
+    "n": 200,
+    "p50": 233.517,
+    "p95": 417.6,
+    "p99": 1768.235
+  },
+  "ping_sse_ms": {
+    "n": 24,
+    "p50": 2,
+    "p95": 6,
+    "p99": 6
+  },
+  "queue_lag_ms": {
+    "n": 73,
+    "p50": 0,
+    "p95": 67.977,
+    "p99": 105.794
+  },
+  "peak_held": 54,
+  "retries": 0,
+  "faults": false,
+  "ignored_offers": 0,
+  "violations": [],
+  "failures": []
+}

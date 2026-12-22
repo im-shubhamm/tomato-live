@@ -1,0 +1,77 @@
+Isolated database tomato_run_7a6ff98685
+TAP version 13
+# Subtest: order contract, 50 concurrent creates, payment replay, auth, tracking and terminal release
+ok 1 - order contract, 50 concurrent creates, payment replay, auth, tracking and terminal release
+  ---
+  duration_ms: 1098.634125
+  type: 'test'
+  ...
+# Subtest: database clock after lock wait, real timeout and next nearest rider
+ok 2 - database clock after lock wait, real timeout and next nearest rider
+  ---
+  duration_ms: 30462.280764
+  type: 'test'
+  ...
+# Subtest: late payment, terminal guard, malformed JSON, disabled privileged fields, admin access
+ok 3 - late payment, terminal guard, malformed JSON, disabled privileged fields, admin access
+  ---
+  duration_ms: 92.616166
+  type: 'test'
+  ...
+# Subtest: delay classification records baseline, deadline and terminal refund review
+ok 4 - delay classification records baseline, deadline and terminal refund review
+  ---
+  duration_ms: 1153.021625
+  type: 'test'
+  ...
+# Subtest: timestamp ordering, first ping, freshness boundaries, fenced worker recovery
+ok 5 - timestamp ordering, first ping, freshness boundaries, fenced worker recovery
+  ---
+  duration_ms: 2699.91771
+  type: 'test'
+  ...
+# Subtest: capacity 1, cancellation and accept contention
+ok 6 - capacity 1, cancellation and accept contention
+  ---
+  duration_ms: 1311.593209
+  type: 'test'
+  ...
+# Subtest: capacity 2, cancellation and accept contention
+ok 7 - capacity 2, cancellation and accept contention
+  ---
+  duration_ms: 1108.871626
+  type: 'test'
+  ...
+# Subtest: payment versus restaurant, state edges and grounded support cases
+ok 8 - payment versus restaurant, state edges and grounded support cases
+  ---
+  duration_ms: 1501.970417
+  type: 'test'
+  ...
+# Subtest: exact dispatch radius and outside boundary on the selected earth model
+ok 9 - exact dispatch radius and outside boundary on the selected earth model
+  ---
+  duration_ms: 156.5645
+  type: 'test'
+  ...
+# Subtest: server renders model intent and falls back for invented claims, missing tools and outage
+ok 10 - server renders model intent and falls back for invented claims, missing tools and outage
+  ---
+  duration_ms: 369.746709
+  type: 'test'
+  ...
+# Subtest: resume after assignment, stale ETA during silence, token expiry and retained-history reset
+ok 11 - resume after assignment, stale ETA during silence, token expiry and retained-history reset
+  ---
+  duration_ms: 4922.422877
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31781.129515

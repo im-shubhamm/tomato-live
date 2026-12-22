@@ -79,3 +79,19 @@ Each schema migration is versioned and applied under one advisory-locked transac
 | 1:40–2:30 | Start SHOW_TIMEOUT=true demo. During the 30-second wait show support classifications, admin delay evidence and worker lease. Show the losing offer and the replacement. | src/support.ts, src/worker.ts, src/riders.ts |
 | 2:30–3:20 | Run the bonus test. Show two offers, pickup-before-dropoff stop sequence and two deliveries. | tests/bonus.test.cjs, src/tracking.ts, db/002.sql |
 | 3:20–4:00 | Compare 120-second counts with drained counts and the 200-slot saturation ceiling. State the local setup and open external verification. | docs/runs/, README.md |
+
+The local restore rehearsal can be repeated with `scripts/restore-check.sh`. It creates a new recovery database and leaves both source and restored data available for inspection.
+
+## Targeted verification commands
+
+```sh
+FRESH_DB=true REHEARSAL_MODE=api node --env-file=.env scripts/rehearse.cjs --test tests/recovery.test.cjs
+FRESH_DB=true ENABLE_BATCHING=true node --env-file=.env scripts/rehearse.cjs --test --test-name-pattern='compatible|opposite-side' tests/bonus.test.cjs
+FRESH_DB=true ENABLE_SURGE=true node --env-file=.env scripts/rehearse.cjs --test --test-name-pattern='hot zone' tests/bonus.test.cjs
+FRESH_DB=true ENABLE_RATE_LIMIT=true node --env-file=.env scripts/rehearse.cjs --test --test-name-pattern='shared limits' tests/bonus.test.cjs
+FRESH_DB=true ENABLE_SURGE=true RUN_NAME=hotspot-surge node --env-file=.env scripts/rehearse.cjs scripts/sim.cjs saturation
+scripts/postgis-plan.sh
+node scripts/scan.cjs
+```
+
+The recovery test starts two HTTP replicas with no consumers. It commits READY, verifies the durable pending job, injects a superseded worker token, proves its business transaction has no effect, starts a worker and waits for the lease to expire and the order to deliver. The SQL invariant suite also replays assignment interval boundaries and per-rider slot audit deltas.

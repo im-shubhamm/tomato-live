@@ -32,8 +32,10 @@ async function run() {
   try {
     const m = launch("migrate", port);
     if ((await once(m, "exit"))[0]) throw Error("migration failed");
-    launch("combined", port);
-    const second = launch("combined", port + 1);
+    const mode = process.env.REHEARSAL_MODE || "combined";
+    const health = mode === "api" ? "/health/live" : "/health/ready";
+    launch(mode, port);
+    const second = launch(mode, port + 1);
     if (process.env.FAULTS === "true") {
       const timer = setTimeout(() => {
         second.kill("SIGKILL");
@@ -45,8 +47,8 @@ async function run() {
     for (let i = 0; i < 60; i++) {
       try {
         ready =
-          (await fetch(process.env.BASE_URL + "/health/ready")).ok &&
-          (await fetch(process.env.SECOND_BASE_URL + "/health/ready")).ok;
+          (await fetch(process.env.BASE_URL + health)).ok &&
+          (await fetch(process.env.SECOND_BASE_URL + health)).ok;
       } catch {}
       if (ready) break;
       await sleep(100);
@@ -63,6 +65,7 @@ async function run() {
             "tests/edges.test.cjs",
             "tests/provider.test.cjs",
             "tests/stream.test.cjs",
+            "tests/delays.test.cjs",
           ],
       { env: process.env, stdio: "inherit" },
     );
