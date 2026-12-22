@@ -196,10 +196,10 @@ function path(
     if (name === "provisionActors" && process.env.ENABLE_EVAL !== "true")
       fail(404, "NOT_FOUND");
     const a = opts.anonymous ? undefined : identify(req.get("Authorization"));
-    if (!["provisionActors", "paymentWebhook", "listOffers"].includes(name))
+    if (name !== "paymentWebhook")
       await limit(
         (a?.sub || req.ip) + ":" + name,
-        name === "askSupport" ? 20 : name === "changeStatus" ? 1800 : 1200,
+        name === "askSupport" ? 20 : name === "provisionActors" ? 30 : 6000,
       );
     if (method === "post") {
       const hasBody =

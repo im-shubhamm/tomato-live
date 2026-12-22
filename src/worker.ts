@@ -26,7 +26,7 @@ export async function processJob(db: DB, id: string, token: string) {
       "UPDATE jobs SET token=NULL,reason=$2,run_at=least((SELECT dispatch_deadline FROM orders WHERE id=$1),clock_timestamp()+$3*interval '1 millisecond'),round=round+$4,failures=0 WHERE order_id=$1",
       [id, reason, delay, nextRound ? 1 : 0],
     );
-  if (o.status !== "READY" || o.rider_id) {
+  if (o.status !== "READY" || o.rider_id || o.dispatch_status === "FAILED") {
     await db.query("DELETE FROM jobs WHERE order_id=$1", [id]);
     return;
   }
@@ -55,15 +55,15 @@ export async function processJob(db: DB, id: string, token: string) {
       await refreshRoute(db, pending.rider_id);
     }
     await db.query(
-      "UPDATE orders SET status='DISPATCH_FAILED',updated_at=clock_timestamp(),refund_review=(payment_status='PAID') WHERE id=$1",
+      "UPDATE orders SET dispatch_status='FAILED',updated_at=clock_timestamp(),refund_review=(payment_status='PAID') WHERE id=$1",
       [id],
     );
     await db.query(
-      "INSERT INTO history(order_id,previous,status) VALUES($1,'READY','DISPATCH_FAILED')",
+      "INSERT INTO history(order_id,previous,status,dispatch_status) VALUES($1,'READY','READY','FAILED')",
       [id],
     );
     await db.query("DELETE FROM jobs WHERE order_id=$1", [id]);
-    await event(db, id, "terminal");
+    await event(db, id, "dispatch_failed");
     return;
   }
   if (pending) {

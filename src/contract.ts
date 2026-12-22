@@ -4,6 +4,7 @@ const point = { lat: 12.9716, lng: 77.5946 };
 const placed = {
   id,
   status: "PLACED",
+  dispatch_status:null,
   total: 1299,
   payment_status: "UNPAID",
   rider_id: null,

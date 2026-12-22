@@ -4,7 +4,7 @@ const test = require("node:test"),
 const { base, actors, offers, request } = require("../scripts/client.cjs");
 const db = new Pool({ connectionString: process.env.DATABASE_URL });
 test.after(() => db.end());
-test("only configured immediate ingress can supply client IP; evaluator and webhook routes skip buckets", async () => {
+test("only configured immediate ingress can supply client IP; bootstrap is limited and webhook skips buckets", async () => {
   assert.equal(process.env.ENABLE_RATE_LIMIT, "true");
   const trusted = process.env.TRUSTED_PROXY_CIDRS === "127.0.0.1/32";
   await fetch(base + "/health/live", {
@@ -22,16 +22,27 @@ test("only configured immediate ingress can supply client IP; evaluator and webh
   await offers(r);
   assert.equal((await request("/api/payments/webhook", null, {})).http, 401);
   assert.equal(
-    (
-      await db.query(
-        "SELECT * FROM buckets WHERE split_part(reverse(key),':',1)=ANY($1)",
-        [
-          ["provisionActors", "paymentWebhook", "listOffers"].map((s) =>
-            s.split("").reverse().join(""),
-          ),
-        ],
-      )
-    ).rowCount,
+    (await db.query("SELECT 1 FROM buckets WHERE key LIKE '%:paymentWebhook'"))
+      .rowCount,
     0,
   );
+  assert.equal(
+    (
+      await db.query("SELECT n FROM buckets WHERE key=$1", [
+        r.id + ":listOffers",
+      ])
+    ).rows[0].n,
+    1,
+  );
+  const empty = {
+    riders: 0,
+    restaurants: 0,
+    customers: 0,
+    near: { lat: 0, lng: 0 },
+  };
+  const batch = await Promise.all(
+    Array.from({ length: 31 }, () => request("/api/eval/actors", null, empty)),
+  );
+  assert.ok(batch.some((x) => x.http === 429));
+  assert.ok(batch.every((x) => [200, 429].includes(x.http)));
 });

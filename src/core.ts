@@ -91,6 +91,12 @@ export async function migrate() {
       await db.query(readFileSync("db/004.sql", "utf8"));
       await db.query("INSERT INTO migrations VALUES(4,$1)", [spatial]);
     }
+    if (
+      !(await db.query("SELECT 1 FROM migrations WHERE version=5")).rowCount
+    ) {
+      await db.query(readFileSync("db/005.sql", "utf8"));
+      await db.query("INSERT INTO migrations VALUES(5,$1)", [spatial]);
+    }
   });
 }
 export class Fault extends Error {

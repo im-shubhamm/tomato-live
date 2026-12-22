@@ -782,6 +782,7 @@
                 "example": {
                   "id": "661f85c0-250a-482b-8578-80db6fb09e91",
                   "status": "PLACED",
+                  "dispatch_status": null,
                   "total": 1299,
                   "payment_status": "UNPAID",
                   "rider_id": null,
@@ -1019,6 +1020,7 @@
                 "example": {
                   "id": "661f85c0-250a-482b-8578-80db6fb09e91",
                   "status": "ACCEPTED",
+                  "dispatch_status": null,
                   "total": 1299,
                   "payment_status": "PAID",
                   "rider_id": null,
@@ -1276,6 +1278,7 @@
                 "example": {
                   "id": "661f85c0-250a-482b-8578-80db6fb09e91",
                   "status": "PLACED",
+                  "dispatch_status": null,
                   "total": 1299,
                   "payment_status": "PAID",
                   "rider_id": null,
@@ -2145,6 +2148,7 @@
                 "example": {
                   "id": "661f85c0-250a-482b-8578-80db6fb09e91",
                   "status": "PLACED",
+                  "dispatch_status": null,
                   "total": 1299,
                   "payment_status": "UNPAID",
                   "rider_id": null,
@@ -2356,7 +2360,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "example": "id: 1\nevent: snapshot\ndata: {\"id\":\"661f85c0-250a-482b-8578-80db6fb09e91\",\"status\":\"PLACED\",\"total\":1299,\"payment_status\":\"UNPAID\",\"rider_id\":null,\"eta_seconds\":null,\"version\":1}\n\n"
+                "example": "id: 1\nevent: snapshot\ndata: {\"id\":\"661f85c0-250a-482b-8578-80db6fb09e91\",\"status\":\"PLACED\",\"dispatch_status\":null,\"total\":1299,\"payment_status\":\"UNPAID\",\"rider_id\":null,\"eta_seconds\":null,\"version\":1}\n\n"
               }
             }
           },

@@ -43,7 +43,7 @@ export async function create(
     return {
       name: i.name,
       quantity: i.quantity,
-      price: money.parse(i.price ?? i.unit_price),
+      price: i.price ?? i.unit_price ?? 100,
     };
   });
   const total = money.parse(

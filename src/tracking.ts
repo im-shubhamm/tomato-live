@@ -50,9 +50,7 @@ export function route(start: Point, trips: Trip[]) {
 }
 export async function snapshot(db: DB, id: string) {
   const o = await order(db, id);
-  const terminal = ["DELIVERED", "CANCELLED", "DISPATCH_FAILED"].includes(
-    o.status,
-  );
+  const terminal = ["DELIVERED", "CANCELLED"].includes(o.status);
   const p =
     o.rider_id && !terminal
       ? (
@@ -193,12 +191,7 @@ export async function stream(
       )
     )
       res.end();
-    if (
-      s.status === "DELIVERED" ||
-      s.status === "CANCELLED" ||
-      s.status === "DISPATCH_FAILED"
-    )
-      res.end();
+    if (s.status === "DELIVERED" || s.status === "CANCELLED") res.end();
   }
   let fresh = initial.latest_location?.fresh,
     eta = initial.eta_seconds;

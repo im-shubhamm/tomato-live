@@ -16,7 +16,7 @@ const {
 } = require("../scripts/client.cjs");
 const db = new Pool({ connectionString: process.env.DATABASE_URL });
 test.after(() => db.end());
-test("minimal body uses seeded dropoff and explicit total or item price", async () => {
+test("minimal body uses seeded dropoff and explicit total or computed item prices", async () => {
   const p = { lat: 33, lng: 22 };
   const {
     restaurants: [k],
@@ -40,9 +40,20 @@ test("minimal body uses seeded dropoff and explicit total or item price", async 
     assert.equal(o.total, 24);
     assert.deepEqual(o.dropoff, p);
   }
+  const mixed = await post({
+    items: [
+      { name: "Rice", quantity: 2 },
+      { name: "Sauce", quantity: 3, unit_price: 7 },
+    ],
+  });
+  assert.equal(mixed.http, 201);
+  assert.equal(mixed.total, 221);
   for (const b of [
     {},
-    { items: [{ name: "Rice", quantity: 1 }] },
+    ...[0, -1, null, 1.5, 2147483648].map((price) => ({
+      items: [{ name: "Rice", quantity: 1, price }],
+    })),
+    { items: [{ name: "Rice", quantity: 1, price: 7, unit_price: 9 }] },
     { total: 37, items: [{ name: "Rice", quantity: 1 }] },
   ])
     assert.equal((await post(b)).http, 422);
@@ -78,7 +89,7 @@ test("assignment storage rejects a second rider for the same order", async () =>
     await status(o, k, "CANCELLED");
   }
 });
-test("unassigned READY deadline withdraws offer, releases slot and persists terminal admin evidence", async () => {
+test("unassigned READY deadline withdraws offer, releases slot and keeps the READY order available for admin cancellation", async () => {
   const p = { lat: 40, lng: 55 };
   const {
     riders: [r],
@@ -119,10 +130,11 @@ test("unassigned READY deadline withdraws offer, releases slot and persists term
   let s;
   for (let i = 0; i < 50; i++) {
     s = await ok("/api/orders/" + o.id, c);
-    if (s.status === "DISPATCH_FAILED") break;
+    if (s.dispatch_status === "FAILED") break;
     await sleep(100);
   }
-  assert.equal(s.status, "DISPATCH_FAILED");
+  assert.equal(s.status, "READY");
+  assert.equal(s.dispatch_status, "FAILED");
   assert.equal(s.refund_review, true);
   assert.equal(
     (await db.query("SELECT 1 FROM slots WHERE offer_id=$1", [f.offer_id]))
@@ -130,7 +142,12 @@ test("unassigned READY deadline withdraws offer, releases slot and persists term
     0,
   );
   const { token } = require("../dist/core");
-  const admin = { token: token(randomUUID(), "admin") };
+  const adminId = (
+    await db.query(
+      "INSERT INTO actors(role,lat,lng) VALUES('admin',0,0) RETURNING id",
+    )
+  ).rows[0].id;
+  const admin = { token: token(adminId, "admin") };
   const adminResult = await ok("/api/admin/delays", admin);
   assert.ok(adminResult.counts.DISPATCH_FAILED >= 1);
   assert.equal(
@@ -144,6 +161,9 @@ test("unassigned READY deadline withdraws offer, releases slot and persists term
       .http,
     409,
   );
+  const cancelled = await status(o, admin, "CANCELLED");
+  assert.equal(cancelled.status, "CANCELLED");
+  assert.equal(cancelled.dispatch_status, "FAILED");
 });
 test("position commits during an exclusive order lock and its location event catches up", async () => {
   const p = { lat: 48, lng: 28 };
@@ -180,4 +200,38 @@ test("position commits during an exclusive order lock and its location event cat
   assert.ok(
     rows.rows.some((row) => row.body.latest_location.lng === p.lng + 0.001),
   );
+});
+test("migration converts legacy dispatch failures and replay events without changing event versions", async () => {
+  const fs = require("node:fs"),
+    c = await db.connect();
+  try {
+    await c.query("BEGIN");
+    await c.query(`CREATE TEMP TABLE orders(status text CONSTRAINT orders_status_check CHECK(status IN ('READY','DISPATCH_FAILED')),rider_id uuid);
+ CREATE TEMP TABLE history(status text);CREATE TEMP TABLE events(kind text,body jsonb);
+ INSERT INTO orders VALUES('DISPATCH_FAILED',null),('READY',null);
+ INSERT INTO history VALUES('DISPATCH_FAILED');INSERT INTO events VALUES('terminal','{"version":4,"status":"DISPATCH_FAILED"}');`);
+    await c.query(fs.readFileSync("db/005.sql", "utf8"));
+    assert.deepEqual(
+      (
+        await c.query(
+          "SELECT status,dispatch_status FROM orders ORDER BY dispatch_status NULLS LAST",
+        )
+      ).rows,
+      [
+        { status: "READY", dispatch_status: "FAILED" },
+        { status: "READY", dispatch_status: null },
+      ],
+    );
+    assert.deepEqual((await c.query("SELECT * FROM history")).rows[0], {
+      status: "READY",
+      dispatch_status: "FAILED",
+    });
+    assert.deepEqual((await c.query("SELECT * FROM events")).rows[0], {
+      kind: "dispatch_failed",
+      body: { version: 4, status: "READY", dispatch_status: "FAILED" },
+    });
+  } finally {
+    await c.query("ROLLBACK");
+    c.release();
+  }
 });

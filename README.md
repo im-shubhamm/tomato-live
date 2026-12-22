@@ -71,7 +71,7 @@ stateDiagram-v2
   [*] --> PLACED
   PLACED --> ACCEPTED: paid
   ACCEPTED --> READY
-  READY --> DISPATCH_FAILED: deadline while unassigned
+  READY --> READY: dispatch_status becomes FAILED on expiry
   READY --> PICKED_UP: assigned rider
   PICKED_UP --> DELIVERED
   PLACED --> CANCELLED
@@ -117,9 +117,9 @@ Only tracking history expires automatically after 24 hours. Financial events, id
 
 | Check | Local result |
 |---|---|
-| Dispatch cutoff | Terminal DISPATCH_FAILED, invisible offers, no remaining slot or job, admin evidence. Default 15 minutes. |
-| Minimal order | Restaurant ID and total accepted with seeded dropoff. Unpriced item lines return 422. |
-| One-customer burst | 300 concurrent creates, one restaurant, 300 deliveries with shared limits enabled. |
+| Dispatch cutoff | READY with dispatch_status=FAILED, no offers or held slot, admin cancellation. Default 15 minutes. |
+| Minimal order | Restaurant ID and total accepted with seeded dropoff. Unpriced items default to 100 minor units each; the response includes the computed total. |
+| One-customer burst | 300 concurrent creates, one restaurant, 300 deliveries plus 200 repeated status calls with shared limits enabled. |
 | Controlled ping p95, order locked | 97.1 ms before, 5.3 ms after. Sampled lock waits fell from 40/40 to 0/40. |
 | Controlled ping p95, unlocked | 5.6 ms before, 5.0 ms after, 40 samples per run. |
 | Double assignment mutation | Removing the unique order assignment allowed the second rider and failed the assertion. Restoring it passed. |

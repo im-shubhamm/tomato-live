@@ -42,7 +42,7 @@ export async function offers(a: Actor, id: string) {
   return {
     offers: (
       await pool.query(
-        "SELECT f.id AS offer_id,order_id FROM offers f JOIN orders o ON o.id=f.order_id WHERE o.dispatch_deadline>clock_timestamp() AND f.rider_id=$1 AND state='PENDING' AND expires_at>clock_timestamp() ORDER BY f.created_at",
+        "SELECT f.id AS offer_id,order_id FROM offers f JOIN orders o ON o.id=f.order_id WHERE o.dispatch_status IS NULL AND o.dispatch_deadline>clock_timestamp() AND f.rider_id=$1 AND state='PENDING' AND expires_at>clock_timestamp() ORDER BY f.created_at",
         [id],
       )
     ).rows,
@@ -73,6 +73,7 @@ export async function accept(a: Actor, id: string, offerId: string) {
       status: o.status,
     };
     if (off.state === "ACCEPTED") return result;
+    if (o.dispatch_status === "FAILED") fail(409, "DISPATCH_FAILED");
     if (off.state === "EXPIRED") fail(409, "OFFER_EXPIRED");
     if (off.state !== "PENDING" || o.status !== "READY" || o.rider_id)
       fail(409, "OFFER_CLOSED");

@@ -9,6 +9,7 @@ const {
   offers,
   accept,
   ready,
+  request,
   status,
   sleep,
 } = require("./client.cjs");
@@ -40,10 +41,12 @@ const failures = [],
   util = [],
   sse = [],
   violations = [];
+let responses429 = 0;
 const original = fetch;
 global.fetch = async (...args) => {
   const t = performance.now();
   const r = await original(...args);
+  if (r.status === 429) responses429++;
   const ms = performance.now() - t;
   latencies.push(ms);
   const endpoint = new URL(String(args[0])).pathname.replace(
@@ -125,6 +128,7 @@ async function main() {
     near,
     2,
   );
+  let extraStatusCalls = 0;
   const start = Date.now();
   async function rider(r, i) {
     let pos = { lat: near.lat + i * 0.000015, lng: near.lng + i * 0.00001 };
@@ -180,7 +184,7 @@ async function main() {
   async function metrics() {
     const r = (
       await db.query(
-        `SELECT count(*) FILTER(WHERE o.payment_status='PAID')::int AS paid,count(o.ready_at)::int AS ready,count(f.created_at)::int AS offered,count(a.order_id)::int AS accepted,count(*) FILTER(WHERE o.status='DELIVERED')::int AS delivered,count(*) FILTER(WHERE o.status='CANCELLED')::int AS cancelled,count(*) FILTER(WHERE o.status='READY' AND a.order_id IS NULL)::int AS waiting,count(*) FILTER(WHERE a.released_at IS NULL AND a.order_id IS NOT NULL)::int AS in_progress,coalesce(sum(f.expired),0)::int AS timed_out FROM orders o LEFT JOIN assignments a ON a.order_id=o.id LEFT JOIN LATERAL(SELECT min(created_at) AS created_at,count(*) FILTER(WHERE state='EXPIRED') AS expired FROM offers WHERE order_id=o.id)f ON true WHERE o.customer_id=ANY($1)`,
+        `SELECT count(*) FILTER(WHERE o.payment_status='PAID')::int AS paid,count(o.ready_at)::int AS ready,count(f.created_at)::int AS offered,count(a.order_id)::int AS accepted,count(*) FILTER(WHERE o.status='DELIVERED')::int AS delivered,count(*) FILTER(WHERE o.status='CANCELLED')::int AS cancelled,count(*) FILTER(WHERE o.status='READY' AND o.dispatch_status IS NULL AND a.order_id IS NULL)::int AS waiting,count(*) FILTER(WHERE a.released_at IS NULL AND a.order_id IS NOT NULL)::int AS in_progress,coalesce(sum(f.expired),0)::int AS timed_out FROM orders o LEFT JOIN assignments a ON a.order_id=o.id LEFT JOIN LATERAL(SELECT min(created_at) AS created_at,count(*) FILTER(WHERE state='EXPIRED') AS expired FROM offers WHERE order_id=o.id)f ON true WHERE o.customer_id=ANY($1)`,
         [customers.map((c) => c.id)],
       )
     ).rows[0];
@@ -227,6 +231,17 @@ async function main() {
     tasks.push(
       (async () => {
         const o = await ready(c, k, drop);
+        if (process.env.SINGLE_CUSTOMER === "true" && i < 200) {
+          const repeated = await request("/api/orders/" + o.id + "/status", k, {
+            status: "READY",
+          });
+          if (
+            repeated.http !== 409 ||
+            repeated.error?.code !== "INVALID_TRANSITION"
+          )
+            throw Error("unexpected extra status response " + repeated.http);
+          extraStatusCalls++;
+        }
         ids.push(o.id);
         const trip = { id: o.id, drop };
         found.set(o.id, trip);
@@ -289,6 +304,8 @@ async function main() {
     workers,
     customers: customers.length,
     restaurants: 1,
+    extra_restaurant_status_calls: extraStatusCalls,
+    http_429_count: responses429,
     rate_limits: process.env.ENABLE_RATE_LIMIT === "true",
     period,
     environment: process.platform + " " + process.arch + " " + process.version,

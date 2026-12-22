@@ -25,9 +25,10 @@ test("2-second configured dispatch deadline preempts the normal 30-second offer"
   let s;
   for (let i = 0; i < 30; i++) {
     s = await ok("/api/orders/" + o.id, c);
-    if (s.status === "DISPATCH_FAILED") break;
+    if (s.dispatch_status === "FAILED") break;
     await sleep(100);
   }
-  assert.equal(s.status, "DISPATCH_FAILED");
+  assert.equal(s.status, "READY");
+  assert.equal(s.dispatch_status, "FAILED");
   assert.equal(s.rider_id, null);
 });

@@ -8,7 +8,7 @@ export async function pressure(db: DB) {
   if (!lock.ok) return;
   await db.query(`WITH demand AS (
  SELECT dispatch_zone((pickup->>'lat')::float8,(pickup->>'lng')::float8) AS zone,count(*)::int AS n
- FROM orders WHERE status='READY' AND rider_id IS NULL AND ready_at>now()-interval '15 minutes' GROUP BY 1
+ FROM orders WHERE status='READY' AND dispatch_status IS NULL AND rider_id IS NULL AND ready_at>now()-interval '15 minutes' GROUP BY 1
  ), supply AS (
  SELECT dispatch_zone(p.lat,p.lng) AS zone,count(*)::int AS n FROM positions p JOIN slots s USING(rider_id)
  WHERE last_seen_at>now()-interval '60 seconds' AND num_nonnulls(s.offer_id,s.order_id)=0 GROUP BY 1
