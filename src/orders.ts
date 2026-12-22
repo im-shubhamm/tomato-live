@@ -189,7 +189,10 @@ export const paySchema = z.strictObject({
 });
 export async function payment(raw: Buffer, header?: string) {
   const match = /^t=(\d{1,12}),v1=([0-9a-fA-F]{64})$/.exec(header || "");
-  if (!match || Math.abs(Date.now() / 1000 - Number(match[1])) > 300)
+  if (
+    !match ||
+    Math.abs(Math.floor(Date.now() / 1000) - Number(match[1])) > 300
+  )
     fail(401, "INVALID_SIGNATURE");
   const expected = createHmac("sha256", secret)
     .update(match[1] + ".")

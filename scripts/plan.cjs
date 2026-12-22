@@ -16,7 +16,9 @@ async function main() {
       [12.97, 77.59, 5000],
     );
     fs.writeFileSync(
-      "docs/spatial-plan.txt",
+      "docs/spatial-plan" +
+        (process.env.SPATIAL_ENGINE === "postgis" ? "-postgis" : "") +
+        ".txt",
       r.rows.map((r) => r["QUERY PLAN"]).join("\n") + "\n",
     );
   } finally {

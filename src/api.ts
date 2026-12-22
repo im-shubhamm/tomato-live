@@ -26,6 +26,8 @@ import {
 import { accept, offers, ping, pingSchema } from "./riders";
 import { snapshot, stream } from "./tracking";
 import { ask, askSchema, delays } from "./support";
+import { requests, examples, errors } from "./contract";
+import { counters } from "./metrics";
 export const app = express();
 app.disable("x-powered-by");
 app.use((_req, res, next) => {
@@ -138,7 +140,10 @@ function path(
           requestBody: {
             required: true,
             content: {
-              "application/json": { schema: z.toJSONSchema(opts.schema) },
+              "application/json": {
+                schema: z.toJSONSchema(opts.schema),
+                example: requests[name],
+              },
             },
           },
         }
@@ -149,6 +154,7 @@ function path(
         content: {
           [opts.sse ? "text/event-stream" : "application/json"]: {
             schema: { type: opts.sse ? "string" : "object" },
+            example: examples[name],
           },
         },
       },
@@ -156,8 +162,19 @@ function path(
         [400, 401, 403, 404, 409, 413, 415, 422, 429, 500, 503].map((code) => [
           code,
           {
-            description:
-              "Structured error with code, message, request_id and details",
+            description: errors[code],
+            content: {
+              "application/json": {
+                example: {
+                  error: {
+                    code: errors[code],
+                    message: errors[code],
+                    request_id: "example-request",
+                    details: [],
+                  },
+                },
+              },
+            },
           },
         ]),
       ),
@@ -299,11 +316,14 @@ path("get", "/api/admin/zones", "zonePressure", async (_r, a) => {
 });
 path("get", "/api/admin/metrics", "metrics", async (_r, a) => {
   role(a, "admin");
-  return (
-    await pool.query(
-      "SELECT (SELECT count(*) FROM heartbeat WHERE at>now()-interval '20 seconds') AS workers,(SELECT greatest(0,extract(epoch FROM now()-min(run_at))) FROM jobs) AS queue_lag_seconds,(SELECT count(*) FROM positions WHERE last_seen_at<=now()-interval '60 seconds') AS stale_positions,(SELECT count(*) FROM slots WHERE num_nonnulls(order_id,offer_id)>0) AS held_slots",
-    )
-  ).rows[0];
+  return {
+    ...counters,
+    ...(
+      await pool.query(
+        "SELECT (SELECT count(*) FROM heartbeat WHERE at>now()-interval '20 seconds') AS workers,(SELECT greatest(0,extract(epoch FROM now()-min(run_at))) FROM jobs) AS queue_lag_seconds,(SELECT count(*) FROM positions WHERE last_seen_at<=now()-interval '60 seconds') AS stale_positions,(SELECT count(*) FROM slots WHERE num_nonnulls(order_id,offer_id)>0) AS held_slots,(SELECT percentile_cont(0.95) WITHIN GROUP (ORDER BY extract(epoch FROM first_offer-ready_at)) FROM (SELECT o.ready_at,min(f.created_at) AS first_offer FROM orders o JOIN offers f ON f.order_id=o.id WHERE o.ready_at>now()-interval '1 hour' GROUP BY o.id) x) AS offer_p95_seconds,(SELECT count(*) FROM jobs WHERE failures>=3) AS repeatedly_failed_jobs",
+      )
+    ).rows[0],
+  };
 });
 app.get("/openapi.json", (_r, res) => res.json(spec));
 app.get("/docs", (_r, res) =>
@@ -346,6 +366,7 @@ app.use(
               422: "VALIDATION_FAILED",
             } as Record<number, string>
           )[status] || "INTERNAL_ERROR";
+    if (_req.path === "/api/payments/webhook") counters.webhook_rejects++;
     if (status >= 500)
       console.error(
         JSON.stringify({
@@ -356,18 +377,16 @@ app.use(
       );
     if (status === 429)
       res.set("Retry-After", String(60 - (Math.floor(Date.now() / 1000) % 60)));
-    res
-      .status(status)
-      .json({
-        error: {
-          code,
-          message: err instanceof Fault ? err.message : code,
-          request_id: res.locals.id,
-          details:
-            err instanceof z.ZodError
-              ? err.issues.map((i) => ({ path: i.path, message: i.message }))
-              : [],
-        },
-      });
+    res.status(status).json({
+      error: {
+        code,
+        message: err instanceof Fault ? err.message : code,
+        request_id: res.locals.id,
+        details:
+          err instanceof z.ZodError
+            ? err.issues.map((i) => ({ path: i.path, message: i.message }))
+            : [],
+      },
+    });
   },
 );

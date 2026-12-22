@@ -27,42 +27,177 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "live": true
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -79,42 +214,178 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "ready": true,
+                  "worker_at": "2026-01-01T00:00:00Z"
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -182,6 +453,16 @@
                   "rider_capacity"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "riders": 100,
+                "restaurants": 5,
+                "customers": 200,
+                "near": {
+                  "lat": 12.9716,
+                  "lng": 77.5946
+                },
+                "rider_capacity": 2
               }
             }
           }
@@ -193,42 +474,185 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "riders": [
+                    {
+                      "id": "661f85c0-250a-482b-8578-80db6fb09e91",
+                      "token": "example-token",
+                      "capacity": 2
+                    }
+                  ],
+                  "restaurants": [],
+                  "customers": []
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -329,6 +753,20 @@
                   "restaurant_id"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "restaurant_id": "3f995f81-8fdc-4e25-af40-6fb63fe73162",
+                "items": [
+                  {
+                    "name": "Pizza",
+                    "quantity": 1,
+                    "price": 1299
+                  }
+                ],
+                "delivery_location": {
+                  "lat": 12.9716,
+                  "lng": 77.5946
+                }
               }
             }
           }
@@ -340,42 +778,182 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "id": "661f85c0-250a-482b-8578-80db6fb09e91",
+                  "status": "PLACED",
+                  "total": 1299,
+                  "payment_status": "UNPAID",
+                  "rider_id": null,
+                  "eta_seconds": null
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -423,6 +1001,9 @@
                   "status"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "status": "ACCEPTED"
               }
             }
           }
@@ -434,42 +1015,182 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "id": "661f85c0-250a-482b-8578-80db6fb09e91",
+                  "status": "ACCEPTED",
+                  "total": 1299,
+                  "payment_status": "PAID",
+                  "rider_id": null,
+                  "eta_seconds": null
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -532,6 +1253,14 @@
                   "data"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "id": "evt_1",
+                "type": "payment.succeeded",
+                "data": {
+                  "order_id": "661f85c0-250a-482b-8578-80db6fb09e91",
+                  "amount": 1299
+                }
               }
             }
           }
@@ -543,42 +1272,182 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "id": "661f85c0-250a-482b-8578-80db6fb09e91",
+                  "status": "PLACED",
+                  "total": 1299,
+                  "payment_status": "PAID",
+                  "rider_id": null,
+                  "eta_seconds": null
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -636,6 +1505,10 @@
                   "lng"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "lat": 12.9716,
+                "lng": 77.5946
               }
             }
           }
@@ -647,42 +1520,178 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "server_timestamp": "2026-01-01T00:00:00Z",
+                  "applied": true
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -713,42 +1722,182 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "offers": [
+                    {
+                      "offer_id": "3f995f81-8fdc-4e25-af40-6fb63fe73162",
+                      "order_id": "661f85c0-250a-482b-8578-80db6fb09e91"
+                    }
+                  ]
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -788,42 +1937,180 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "offer_id": "3f995f81-8fdc-4e25-af40-6fb63fe73162",
+                  "order_id": "661f85c0-250a-482b-8578-80db6fb09e91",
+                  "rider_id": "4231ff11-b974-4807-ba57-e0aa88b11d60",
+                  "status": "READY"
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -854,42 +2141,182 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "id": "661f85c0-250a-482b-8578-80db6fb09e91",
+                  "status": "PLACED",
+                  "total": 1299,
+                  "payment_status": "UNPAID",
+                  "rider_id": null,
+                  "eta_seconds": null
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -928,42 +2355,175 @@
               "text/event-stream": {
                 "schema": {
                   "type": "string"
-                }
+                },
+                "example": "id: 1\nevent: snapshot\ndata: {\"id\":\"661f85c0-250a-482b-8578-80db6fb09e91\",\"status\":\"PLACED\",\"total\":1299,\"payment_status\":\"UNPAID\",\"rider_id\":null,\"eta_seconds\":null,\"version\":1}\n\n"
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1001,6 +2561,10 @@
                   "question"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "order_id": "661f85c0-250a-482b-8578-80db6fb09e91",
+                "question": "Why is it late?"
               }
             }
           }
@@ -1012,42 +2576,190 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "order_id": "661f85c0-250a-482b-8578-80db6fb09e91",
+                  "status": "PLACED",
+                  "answer": "Payment is pending.",
+                  "as_of": "2026-01-01T00:00:00Z",
+                  "delay_reason": "PAYMENT_PENDING",
+                  "eta_seconds": null,
+                  "evidence": [
+                    {
+                      "tool": "classify_delay",
+                      "reason": "PAYMENT_PENDING",
+                      "target_exceeded": false
+                    }
+                  ],
+                  "mode": "deterministic"
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1068,42 +2780,179 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "page": 0,
+                  "counts": {},
+                  "orders": []
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1124,42 +2973,177 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "zones": []
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1180,42 +3164,180 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "workers": "2",
+                  "queue_lag_seconds": "0",
+                  "stale_positions": "0",
+                  "held_slots": "0"
                 }
               }
             }
           },
           "400": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_JSON",
+                    "message": "INVALID_JSON",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TOKEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "INVALID_TOKEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "ORDER_NOT_FOUND",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INVALID_TRANSITION",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INVALID_TRANSITION",
+                    "message": "INVALID_TRANSITION",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "413": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "BODY_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "BODY_TOO_LARGE",
+                    "message": "BODY_TOO_LARGE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "415": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "UNSUPPORTED_MEDIA",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA",
+                    "message": "UNSUPPORTED_MEDIA",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "VALIDATION_FAILED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "429": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "RATE_LIMITED",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "INTERNAL_ERROR",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Structured error with code, message, request_id and details"
+            "description": "WORKER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WORKER_UNAVAILABLE",
+                    "message": "WORKER_UNAVAILABLE",
+                    "request_id": "example-request",
+                    "details": []
+                  }
+                }
+              }
+            }
           }
         }
       }

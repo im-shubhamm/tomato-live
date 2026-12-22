@@ -198,3 +198,32 @@ test("payment versus restaurant, state edges and grounded support cases", async 
   await status(o, r, "DELIVERED");
   await ask("ON_TIME");
 });
+test("exact dispatch radius and outside boundary on the selected earth model", async () => {
+  const { geoCondition } = require("../dist/worker");
+  const isPostGIS = process.env.SPATIAL_ENGINE !== "earthdistance";
+  const p = { lat: 5, lng: -33 };
+  const {
+    riders: [r],
+  } = await actors(1, 0, p);
+  await ping(r, { ...p, lat: p.lat + 0.045 });
+  const point = isPostGIS
+    ? "ST_Distance(p.point,ST_SetSRID(ST_MakePoint($2,$1),4326)::geography)"
+    : "earth_distance(ll_to_earth(p.lat,p.lng),ll_to_earth($1,$2))";
+  const meters = (
+    await db.query(
+      "SELECT " + point + " AS distance FROM positions p WHERE p.rider_id=$3",
+      [p.lat, p.lng, r.id],
+    )
+  ).rows[0].distance;
+  const matches = async (radius) =>
+    (
+      await db.query(
+        "SELECT 1 FROM positions p WHERE " +
+          geoCondition +
+          " AND p.rider_id=$4",
+        [p.lat, p.lng, radius, r.id],
+      )
+    ).rowCount;
+  assert.equal(await matches(meters + 0.000001), 1);
+  assert.equal(await matches(meters - 0.001), 0);
+});

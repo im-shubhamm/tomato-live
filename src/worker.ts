@@ -57,7 +57,7 @@ async function processJob(db: DB, id: string, token: string) {
   }
   const candidates = (
     await db.query(
-      `SELECT p.rider_id,${dist} AS distance FROM positions p WHERE ${geoCondition} AND ${free} AND last_seen_at>clock_timestamp()-interval '60 seconds' AND NOT EXISTS(SELECT 1 FROM offers f WHERE f.order_id=$4 AND f.round=$5 AND f.rider_id=p.rider_id) ORDER BY distance,p.rider_id LIMIT 16`,
+      `SELECT p.rider_id,${dist} AS distance FROM positions p WHERE ${geoCondition} AND ${free} AND last_seen_at>clock_timestamp()-interval '60 seconds' AND NOT EXISTS(SELECT 1 FROM offers f WHERE f.order_id=$4 AND f.round=$5 AND f.rider_id=p.rider_id) ORDER BY distance,${surge ? "(SELECT count(*) FROM slots load WHERE load.rider_id=p.rider_id AND num_nonnulls(load.order_id,load.offer_id)>0)," : ""}p.rider_id LIMIT 16`,
       [o.pickup.lat, o.pickup.lng, radius, id, job.round],
     )
   ).rows;

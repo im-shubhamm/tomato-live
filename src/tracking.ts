@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import { Client } from "pg";
 import { database } from "./core";
 import { EventEmitter } from "node:events";
+import { counters } from "./metrics";
 export const batching = process.env.ENABLE_BATCHING === "true";
 type Stop = { id: string; point: Point; kind: "pickup" | "dropoff" };
 type Trip = { id: string; pickup: Point; dropoff: Point; status: string };
@@ -62,6 +63,7 @@ export async function snapshot(db: DB, id: string) {
   const at = (await db.query("SELECT clock_timestamp() AS at")).rows[0]
     .at as Date;
   let eta: number | null = o.status === "DELIVERED" ? 0 : null;
+  let routeEstimate = eta;
   if (p?.fresh) {
     let path = stops(o as Trip);
     if (batching) {
@@ -78,6 +80,28 @@ export async function snapshot(db: DB, id: string) {
       (length(p as Point, remaining) * 1.3) / 6 +
         remaining.reduce((n, s) => n + (s.kind === "pickup" ? 90 : 35), 0),
     );
+    routeEstimate = eta;
+    const prior = (
+      await db.query(
+        "SELECT body FROM events WHERE order_id=$1 ORDER BY version DESC LIMIT 1",
+        [id],
+      )
+    ).rows[0]?.body;
+    if (
+      prior?.status === o.status &&
+      prior.rider_id === o.rider_id &&
+      typeof prior.eta_seconds === "number"
+    ) {
+      if (
+        prior.latest_location?.last_seen_at === p.last_seen_at.toISOString() &&
+        prior.route_estimate_seconds === eta
+      )
+        eta = prior.eta_seconds;
+      else
+        eta += Math.round(
+          Math.max(-30, Math.min(30, (prior.eta_seconds - eta) * 0.2)),
+        );
+    }
   }
   return {
     ...o,
@@ -85,6 +109,7 @@ export async function snapshot(db: DB, id: string) {
     timestamp: at,
     latest_location: p || null,
     eta_seconds: eta,
+    route_estimate_seconds: routeEstimate,
     estimated_delivery_at:
       eta === null ? null : new Date(at.getTime() + eta * 1000),
     eta_basis: "distance_1.3x_at_6mps_plus_service",
@@ -150,6 +175,7 @@ export async function stream(
     "X-Accel-Buffering": "no",
   });
   res.flushHeaders();
+  counters.active_streams++;
   function send(kind: string, s: Record<string, unknown>) {
     if (closed) return;
     cursor = Number(s.version);
@@ -232,6 +258,7 @@ export async function stream(
     }, 15000);
   res.on("close", () => {
     closed = true;
+    counters.active_streams--;
     clearInterval(timer);
     clearInterval(beat);
     bus.off(id, wake);

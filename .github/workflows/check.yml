@@ -13,6 +13,7 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:ci_fixture_only@localhost:5432/postgres
       ENABLE_EVAL: 'true'
+      FRESH_DB: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,3 +27,5 @@ jobs:
       - run: node scripts/rehearse.cjs scripts/sim.cjs fast
       - if: github.event_name == 'workflow_dispatch'
         run: node scripts/rehearse.cjs scripts/sim.cjs eval
+      - run: node scripts/rehearse.cjs --test tests/bonus.test.cjs
+        env: {ENABLE_BATCHING: 'true', ENABLE_SURGE: 'true', ENABLE_RATE_LIMIT: 'true', FRESH_DB: 'true'}

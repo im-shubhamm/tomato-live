@@ -57,7 +57,13 @@ async function run() {
       process.execPath,
       args.length
         ? args
-        : ["--test", "tests/core.test.cjs", "tests/edges.test.cjs"],
+        : [
+            "--test",
+            "tests/core.test.cjs",
+            "tests/edges.test.cjs",
+            "tests/provider.test.cjs",
+            "tests/stream.test.cjs",
+          ],
       { env: process.env, stdio: "inherit" },
     );
     process.exitCode = (await once(c, "exit"))[0] ?? 1;

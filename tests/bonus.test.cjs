@@ -97,3 +97,20 @@ test("hot zone pressure and retry", async () => {
   assert.equal(row.free_slots, 0);
   for (const o of orders) await status(o, k, "CANCELLED");
 });
+test("opposite-side pickup cannot displace the existing dropoff", () => {
+  const { route } = require("../dist/tracking");
+  const p = { lat: 0, lng: 0 };
+  const trips = [
+    { id: "a", pickup: p, dropoff: { lat: 0, lng: 0.02 }, status: "PICKED_UP" },
+    {
+      id: "b",
+      pickup: { lat: 0, lng: -0.02 },
+      dropoff: { lat: 0, lng: -0.03 },
+      status: "READY",
+    },
+  ];
+  assert.deepEqual(
+    route(p, trips).map((s) => s.id + ":" + s.kind),
+    ["a:dropoff", "b:pickup", "b:dropoff"],
+  );
+});

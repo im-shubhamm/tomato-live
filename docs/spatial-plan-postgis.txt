@@ -1,0 +1,11 @@
+Bitmap Heap Scan on positions p  (cost=4.45..353.44 rows=1 width=16) (actual time=135.021..135.165 rows=18 loops=1)
+  Filter: st_dwithin(point, '0101000020E6100000F6285C8FC2655340713D0AD7A3F02940'::geography, '5000'::double precision, true)
+  Heap Blocks: exact=7
+  Buffers: shared hit=91
+  ->  Bitmap Index Scan on position_geo  (cost=0.00..4.45 rows=23 width=0) (actual time=1.217..1.218 rows=19 loops=1)
+        Index Cond: (point && _st_expand('0101000020E6100000F6285C8FC2655340713D0AD7A3F02940'::geography, '5000'::double precision))
+        Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=106
+Planning Time: 9.537 ms
+Execution Time: 135.697 ms
