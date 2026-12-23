@@ -1,0 +1,34 @@
+services:
+  db:
+    image: tomato-postgis:16
+    build:
+      context: .
+      dockerfile: deploy/postgis.Dockerfile
+    restart: unless-stopped
+  api:
+    command: [api]
+    environment:
+      TRUSTED_PROXY_CIDRS: 172.29.74.2/32
+    networks: [default, ingress]
+    ports: !reset []
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set the free public hostname}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      ingress:
+        ipv4_address: 172.29.74.2
+networks:
+  ingress:
+    ipam:
+      config:
+        - subnet: 172.29.74.0/28
+volumes:
+  caddy-data:
+  caddy-config:

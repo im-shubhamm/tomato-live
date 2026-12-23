@@ -2,7 +2,7 @@
 
 A PostgreSQL-backed food delivery API. Restaurants mark paid orders READY, workers reserve a nearby rider's slot, and riders have 30 seconds to accept. Customers can watch the delivery over SSE.
 
-**Live API** · [Health](https://tomato-live-w9o3.onrender.com/health/ready) · [Interactive API](https://tomato-live-w9o3.onrender.com/docs) · [OpenAPI](docs/openapi.json)
+**Live API** · [Health](https://13-126-33-229.sslip.io/health/ready) · [Interactive API](https://13-126-33-229.sslip.io/docs) · [OpenAPI](docs/openapi.json)
 
 ```sh
 npm ci
@@ -109,34 +109,40 @@ Support tools read a repeatable-read snapshot. The provider sees a normalized qu
 
 Delay precedence starts with terminal state, payment and offline rider, then preparation beyond the target, waiting dispatch, pickup and transit. A pending offer gives AWAITING_RIDER. An expired attempt gives OFFER_TIMEOUT. The worker's no-candidate observation gives NO_AVAILABLE_RIDER. Other unobserved dispatch causes give UNKNOWN. Target clocks start at the most recent applicable lifecycle update (paid, restaurant accepted, READY, assigned or picked up). These are operating targets.
 
-Position upserts maintain one row per rider. Idle pings write no event history. Ordered pings require increasing recorded_at and increasing supplied sequence. Server receipt time bounds last_seen_at. At exactly 60 seconds freshness ends. At a five-second cadence, 100 riders generate 20 pings/s and 10,000 generate 2,000 pings/s. The local tests measured the former. See the [observed index plan](docs/spatial-plan.txt). GiST bounds the candidate set before exact distance sorting. Update churn needs autovacuum and index monitoring. Pool limit is 16 per process plus one listener per API replica. At higher write rates, evaluate a Redis GEO candidate cache, while retaining deadline, ownership and slot revalidation in PostgreSQL.
+Position upserts maintain one row per rider. Idle pings write no event history. Ordered pings require increasing recorded_at and increasing supplied sequence. Server receipt time bounds last_seen_at. At exactly 60 seconds freshness ends. At a five-second cadence, 100 riders generate 20 pings/s and 10,000 generate 2,000 pings/s. The local tests measured the former. See the [observed index plan](docs/spatial-plan.txt). GiST bounds the candidate set before exact distance sorting. Update churn needs autovacuum and index monitoring. Each process has a general pool capped at 12 connections and a separate dispatch pool capped at eight. Each API replica also uses one tracking listener. The EC2 deployment runs HTTP and dispatch in separate containers. A location ping uses one SQL statement to upsert the position and enqueue tracking updates. An offer poll uses one SELECT. Both also participate in a shared rate-counter upsert that groups arrivals over five milliseconds. At higher write rates, evaluate a Redis GEO candidate cache, while retaining deadline, ownership and slot revalidation in PostgreSQL.
 
 Only tracking history expires automatically after 24 hours. Financial events, idempotency, transitions, attempts, capacity audit and assignments persist for reconciliation. Set a business retention policy and archive them before pruning. Daily order volume of 50,000 averages 0.58 creates/s. Peak demand and spatial skew determine operational capacity.
 
 ## Verification results
 
-All eight local profiles ran on application commit `29076cc` with two workers. Each completed every submitted order with zero unexpected API failures and zero observed invariant violations. Latencies below are p95 in milliseconds, rounded to one decimal place. [Raw measurements and test output](docs/verification/29076cc-results.json)
+All eight local profiles ran on application commit `e645c64` with two workers. Latencies are p95 in milliseconds. [Local run output](docs/verification/e645c64-local.json)
 
 | Profile | Delivered | Location ping | READY to first offer | READY to accept | Ping to SSE (samples) |
 |---|---:|---:|---:|---:|---:|
-| fast | 8/8 | 17.2 | 114.9 | 325.6 | 94.0 (24) |
-| default | 200/200 | 61.7 | 132.9 | 397.4 | 130.0 (24) |
-| eval | 300/300 | 93.4 | 130.5 | 416.6 | 95.0 (24) |
-| saturation | 300/300 | 90.3 | 10041.5 | 10172.4 | 120.0 (22) |
-| bonuses-eval | 300/300 | 49.4 | 131.2 | 412.3 | 63.0 (24) |
-| hotspot-surge | 300/300 | 77.6 | 9643.1 | 9795.7 | 110.0 (20) |
-| faults | 8/8 | 17.5 | 102.3 | 30423.5 | 71.0 (22) |
-| single-burst | 300/300 | 133.2 | 9635.2 | 9722.7 | 97.0 (18) |
-| Render live eval | 268/300 | 3797.2 | 178897.9 | 181198.1 | 7418.0 (20) |
+| fast | 8/8 | 23.8 | 128.4 | 408.1 | 120.0 (24) |
+| default | 200/200 | 58.9 | 146.1 | 434.1 | 139.0 (24) |
+| eval | 300/300 | 51.3 | 134.9 | 436.2 | 110.0 (24) |
+| saturation | 300/300 | 92.4 | 9960.5 | 10125.3 | 212.0 (20) |
+| bonuses-eval | 300/300 | 11.3 | 127.5 | 418.7 | 77.0 (24) |
+| hotspot-surge | 300/300 | 66.0 | 9765.8 | 9965.3 | 323.0 (24) |
+| faults | 8/8 | 15.4 | 135.7 | 30453.0 | 64.0 (22) |
+| single-burst | 300/300 | 132.5 | 9352.2 | 9511.7 | 174.0 (16) |
+| Render baseline | 268/300 | 3797.2 | 178897.9 | 181198.1 | 7418.0 (20) |
+| Render repeat (aborted) | 1/300 | 7231.2 | 10089.2 | 25502.6 | 9580.0 (6) |
+| Mumbai EC2 | 300/300 | 192.1 | 182.2 | 571.0 | 212.0 (24) |
 
-The public evaluation ran on commit `6742360` with one free worker. At the final sample (314.136 seconds), six orders were waiting and 26 were in progress. The harness exited 1 for incomplete delivery. Across 14,976 HTTP responses, API p95 was 3728.5 ms with zero 429s, recorded request failures or observed invariant violations. [Live run output](docs/verification/6742360-live-eval.json)
+Mumbai EC2 delivered 269 orders at the two-minute boundary and all 300 after 140.2 seconds. The test recorded zero 429s, unexpected failures or invariant violations. API p95 was 69.2 ms. [Public EC2 run output](docs/verification/e645c64-ec2.json)
 
-The public delivery demo and timeout/reoffer demo reached DELIVERED. A single bearer-authenticated SSE connection returned HTTP 200 and received 40 heartbeats over 600.132 seconds.
+The final Render repeat stopped early with response parsing errors. Its latency percentiles cover only the completed samples. [Render repeat output](docs/verification/e645c64-render.json)
 
-The separate lock experiment measured location ping p95 of 19.5 ms with the order locked and 3.5 ms unlocked (40 samples each). The observer saw 0 lock waits in the locked case.
+The baseline Render evaluation ran on commit `6742360` with one free worker. At the final sample (314.136 seconds), six orders were waiting and 26 were in progress. The harness exited 1 for incomplete delivery. Across 14,976 HTTP responses, API p95 was 3728.5 ms with zero 429s, recorded request failures or observed invariant violations. [Live run output](docs/verification/6742360-live-eval.json)
+
+One EC2 SSE connection stayed open for 600.145 seconds with HTTP 200 and 40 heartbeats. On EC2 the public delivery and timeout/reoffer demos reached DELIVERED. Live batching, surge and support rate-limit checks passed (3/3). Forged and stale webhook fixtures each returned HTTP 401. The first additional all-at-once burst stopped after one client fetch error, with 299 orders submitted and no 429s. The repeat in a separate synthetic neighborhood delivered all 300 and processed all 200 extra status calls with zero 429s. [Live check output](docs/verification/e645c64-ec2-checks.json)
+
+The separate lock experiment measured location ping p95 of 5.0 ms with the order locked and 3.0 ms unlocked (40 samples each). The observer saw 0 lock waits in the locked case.
 
 With rate limiting enabled, one restaurant accepted and marked READY all 300 orders from one customer. Its 200 extra READY requests received the expected 409 transition conflicts. All 300 orders were delivered and the run recorded zero HTTP 429 responses. Shared per-minute budgets are 6,000 per actor and contract endpoint, and 20 for support. Enabled evaluator bootstrap and signed payment webhooks bypass the limiter.
 
-PostGIS passed 16 integration tests and four bonus tests. Deadline, recovery, proxy and mutation checks also passed. Run `scripts/verify-release.sh` to reproduce the suite.
+Native ARM64 PostGIS passed 18 integration tests and four bonus tests. Deadline, recovery, proxy and mutation checks also passed. Run `scripts/verify-release.sh` to reproduce the suite.
 
 DISPATCH_TIMEOUT_SECONDS defaults to 900. Each READY order stores its deadline. A failed dispatch releases its reservation, records refund review for a paid order and stays visible to operations. For supported pricing shapes, proxy configuration and worker recovery see the [API contract](docs/api.md) and [runbook](docs/operations.md). Both live support questions used deterministic mode. External model access is unverified.

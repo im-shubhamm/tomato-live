@@ -97,3 +97,10 @@ node scripts/scan.cjs
 ```
 
 The recovery test starts two HTTP replicas with no consumers. It commits READY, verifies the durable pending job, injects a superseded worker token, proves its business transaction has no effect, starts a worker and waits for the lease to expire and the order to deliver. The SQL invariant suite also replays assignment interval boundaries and per-rider slot audit deltas.
+
+
+## Mumbai EC2 deployment
+
+The public deployment runs Ubuntu on one x86-64 t3.small. Caddy terminates HTTPS, PostgreSQL has no published port, and Express trusts only the proxy address on the ingress network. The API and dispatch worker run as separate processes. The Compose overlay builds PostgreSQL 16 with its packaged PostGIS extension on the host architecture. The native ARM64 build also passed the core and bonus suites locally.
+
+Set PUBLIC_HOST and the existing application variables in a private .env file, then start the stack with `docker compose -f compose.yaml -f compose.host.yaml up -d --build`. Allow public TCP 80 and 443, and restrict SSH to the operator's IP. The current free DNS hostname embeds the VM's public IPv4 address. If the address changes after a stop/start, update PUBLIC_HOST and the published links. Running the instance, EBS and public IPv4 consume eligible AWS credits.

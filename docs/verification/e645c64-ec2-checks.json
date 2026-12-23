@@ -1,0 +1,302 @@
+{
+  "bonuses": "\u2714 compatible second pickup, independent offers and both deliveries (1831.319666ms)\n\u2714 shared limits, isolation and recovery (1418.618459ms)\n\u2714 hot zone pressure and retry (4639.29275ms)\n\u2139 tests 3\n\u2139 suites 0\n\u2139 pass 3\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 8030.115\n",
+  "demo": "{\"mode\":\"deterministic\",\"answer\":\"READY. The rider can pick up the order. Estimated time remaining is 366 seconds.\",\"evidence\":[{\"tool\":\"get_order_summary\",\"status\":\"READY\",\"payment_status\":\"PAID\",\"dispatch_status\":null,\"next\":\"The rider can pick up the order.\",\"version\":5,\"as_of\":\"2026-12-23T19:29:43.020Z\"},{\"tool\":\"get_tracking_eta\",\"eta_seconds\":366,\"fresh\":true},{\"tool\":\"classify_delay\",\"reason\":\"ON_TIME\",\"target_exceeded\":false,\"target_seconds\":120,\"baseline_at\":\"2026-12-23T19:29:42.958Z\",\"elapsed_seconds\":0}]}\n{\"mode\":\"deterministic\",\"answer\":\"READY. The rider can pick up the order. Estimated time remaining is 366 seconds. Recorded condition: ON_TIME.\",\"evidence\":[{\"tool\":\"get_order_summary\",\"status\":\"READY\",\"payment_status\":\"PAID\",\"dispatch_status\":null,\"next\":\"The rider can pick up the order.\",\"version\":5,\"as_of\":\"2026-12-23T19:29:43.083Z\"},{\"tool\":\"get_tracking_eta\",\"eta_seconds\":366,\"fresh\":true},{\"tool\":\"get_dispatch_history\",\"expired\":0,\"pending\":0,\"worker_reason\":null},{\"tool\":\"classify_delay\",\"reason\":\"ON_TIME\",\"target_exceeded\":false,\"target_seconds\":120,\"baseline_at\":\"2026-12-23T19:29:42.958Z\",\"elapsed_seconds\":0}]}\n{\"order_id\":\"ae65e023-6ed5-4d3c-8b20-5930f232f110\",\"events\":[{\"event\":\"event: snapshot\",\"status\":\"PLACED\",\"eta_seconds\":null,\"version\":1},{\"event\":\"event: payment\",\"status\":\"PLACED\",\"eta_seconds\":null,\"version\":2},{\"event\":\"event: status\",\"status\":\"ACCEPTED\",\"eta_seconds\":null,\"version\":3},{\"event\":\"event: status\",\"status\":\"READY\",\"eta_seconds\":null,\"version\":4},{\"event\":\"event: assigned\",\"status\":\"READY\",\"eta_seconds\":366,\"version\":5},{\"event\":\"event: status\",\"status\":\"PICKED_UP\",\"eta_seconds\":276,\"version\":6},{\"event\":\"event: location\",\"status\":\"PICKED_UP\",\"eta_seconds\":114,\"version\":7},{\"event\":\"event: terminal\",\"status\":\"DELIVERED\",\"eta_seconds\":0,\"version\":8}]}\n",
+  "timeout_reoffer": "{\"stage\":\"first_offer_pending\",\"delay_reason\":\"AWAITING_RIDER\",\"evidence\":[{\"tool\":\"get_order_summary\",\"status\":\"READY\",\"payment_status\":\"PAID\",\"dispatch_status\":null,\"next\":\"Dispatch is waiting for a rider to accept.\",\"version\":4,\"as_of\":\"2026-12-23T19:29:44.696Z\"},{\"tool\":\"get_tracking_eta\",\"eta_seconds\":null,\"fresh\":null},{\"tool\":\"get_dispatch_history\",\"expired\":0,\"pending\":1,\"worker_reason\":\"AWAITING_RIDER\"},{\"tool\":\"classify_delay\",\"reason\":\"AWAITING_RIDER\",\"target_exceeded\":false,\"target_seconds\":120,\"baseline_at\":\"2026-12-23T19:29:44.589Z\",\"elapsed_seconds\":0}]}\n{\"mode\":\"deterministic\",\"answer\":\"READY. The rider can pick up the order. Estimated time remaining is 415 seconds.\",\"evidence\":[{\"tool\":\"get_order_summary\",\"status\":\"READY\",\"payment_status\":\"PAID\",\"dispatch_status\":null,\"next\":\"The rider can pick up the order.\",\"version\":5,\"as_of\":\"2026-12-23T19:30:15.161Z\"},{\"tool\":\"get_tracking_eta\",\"eta_seconds\":415,\"fresh\":true},{\"tool\":\"classify_delay\",\"reason\":\"ON_TIME\",\"target_exceeded\":false,\"target_seconds\":120,\"baseline_at\":\"2026-12-23T19:30:15.095Z\",\"elapsed_seconds\":0}]}\n{\"mode\":\"deterministic\",\"answer\":\"READY. The rider can pick up the order. Estimated time remaining is 415 seconds. Recorded condition: ON_TIME.\",\"evidence\":[{\"tool\":\"get_order_summary\",\"status\":\"READY\",\"payment_status\":\"PAID\",\"dispatch_status\":null,\"next\":\"The rider can pick up the order.\",\"version\":5,\"as_of\":\"2026-12-23T19:30:15.215Z\"},{\"tool\":\"get_tracking_eta\",\"eta_seconds\":415,\"fresh\":true},{\"tool\":\"get_dispatch_history\",\"expired\":1,\"pending\":0,\"worker_reason\":null},{\"tool\":\"classify_delay\",\"reason\":\"ON_TIME\",\"target_exceeded\":false,\"target_seconds\":120,\"baseline_at\":\"2026-12-23T19:30:15.095Z\",\"elapsed_seconds\":0}]}\n{\"order_id\":\"2b015f29-58cf-479d-bf7a-608ef48acafe\",\"events\":[{\"event\":\"event: snapshot\",\"status\":\"PLACED\",\"eta_seconds\":null,\"version\":1},{\"event\":\"event: payment\",\"status\":\"PLACED\",\"eta_seconds\":null,\"version\":2},{\"event\":\"event: status\",\"status\":\"ACCEPTED\",\"eta_seconds\":null,\"version\":3},{\"event\":\"event: status\",\"status\":\"READY\",\"eta_seconds\":null,\"version\":4},{\"event\":\"event: assigned\",\"status\":\"READY\",\"eta_seconds\":415,\"version\":5},{\"event\":\"event: status\",\"status\":\"PICKED_UP\",\"eta_seconds\":228,\"version\":6},{\"event\":\"event: location\",\"status\":\"PICKED_UP\",\"eta_seconds\":113,\"version\":7},{\"event\":\"event: terminal\",\"status\":\"DELIVERED\",\"eta_seconds\":0,\"version\":8}]}\n",
+  "cpu_memory_samples": "Wed Dec 23 19:27:41 UTC 2026\ntomato-api-1 47.99% 49.38MiB / 1.86GiB\ntomato-worker-1 1.62% 27.11MiB / 1.86GiB\ntomato-proxy-1 16.06% 21.64MiB / 1.86GiB\ntomato-db-1 25.96% 138.3MiB / 1.86GiB\nWed Dec 23 19:27:51 UTC 2026\ntomato-api-1 48.47% 49.16MiB / 1.86GiB\ntomato-worker-1 1.03% 27.44MiB / 1.86GiB\ntomato-proxy-1 17.67% 21.01MiB / 1.86GiB\ntomato-db-1 36.08% 139.4MiB / 1.86GiB\nWed Dec 23 19:28:01 UTC 2026\ntomato-api-1 28.39% 49.5MiB / 1.86GiB\ntomato-worker-1 1.68% 28.16MiB / 1.86GiB\ntomato-proxy-1 15.37% 21.57MiB / 1.86GiB\ntomato-db-1 26.53% 130.9MiB / 1.86GiB\n",
+  "burst_runs": [
+    {
+      "profile": "eval",
+      "seed": 71,
+      "count": 300,
+      "riders": 100,
+      "capacity": 2,
+      "workers": 1,
+      "customers": 1,
+      "restaurants": 1,
+      "extra_restaurant_status_calls": 199,
+      "http_429_count": 0,
+      "rate_limits": true,
+      "period": 0,
+      "environment": "darwin arm64 v23.10.0",
+      "commit": "e645c641de92d7cf87b91453fbe16f4a16e17021",
+      "at_boundary": {
+        "paid": 0,
+        "ready": 0,
+        "offered": 0,
+        "accepted": 0,
+        "delivered": 0,
+        "cancelled": 0,
+        "waiting": 0,
+        "in_progress": 0,
+        "timed_out": 0,
+        "submitted": 0,
+        "failed": 1,
+        "elapsed_s": 0.455
+      },
+      "final": {
+        "paid": 299,
+        "ready": 299,
+        "offered": 104,
+        "accepted": 0,
+        "delivered": 0,
+        "cancelled": 0,
+        "waiting": 299,
+        "in_progress": 0,
+        "timed_out": 0,
+        "submitted": 299,
+        "failed": 1,
+        "elapsed_s": 5.875
+      },
+      "drain_s": 5.875,
+      "completed_per_s": 0,
+      "api_ms": {
+        "n": 1604,
+        "p50": 1046.5453750000001,
+        "p95": 2406.1270830000003,
+        "p99": 2730.893
+      },
+      "endpoint_ms": {
+        "/api/eval/actors": {
+          "n": 1,
+          "p50": 195.316667,
+          "p95": 195.316667,
+          "p99": 195.316667
+        },
+        "/api/riders/:id/location": {
+          "n": 100,
+          "p50": 912.7375419999998,
+          "p95": 1290.157959,
+          "p99": 1398.342209
+        },
+        "/api/orders": {
+          "n": 299,
+          "p50": 1646.656291,
+          "p95": 2742.7252909999997,
+          "p99": 2842.5445
+        },
+        "/api/riders/:id/offers": {
+          "n": 100,
+          "p50": 1295.7890000000002,
+          "p95": 1959.5480000000002,
+          "p99": 2097.173792
+        },
+        "/api/payments/webhook": {
+          "n": 299,
+          "p50": 615.7683750000001,
+          "p95": 749.6137920000001,
+          "p99": 838.4426659999999
+        },
+        "/api/orders/:id/status": {
+          "n": 797,
+          "p50": 1051.2172920000003,
+          "p95": 1328.9982920000002,
+          "p99": 1344.972459
+        },
+        "/api/orders/:id/track": {
+          "n": 8,
+          "p50": 666.1825829999998,
+          "p95": 826.4284589999997,
+          "p99": 826.4284589999997
+        }
+      },
+      "estimated_eligible_ready_offer_ms": {
+        "n": 128,
+        "p50": 1153.827,
+        "p95": 1497.81,
+        "p99": 1509.466
+      },
+      "ready_offer_ms": {
+        "n": 114,
+        "p50": 1115.901,
+        "p95": 1456.11,
+        "p99": 1462.997
+      },
+      "ready_accept_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "ping_sse_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "queue_lag_ms": {
+        "n": 1,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0
+      },
+      "peak_held": 0,
+      "retries": 0,
+      "faults": false,
+      "ignored_offers": 0,
+      "violations": [],
+      "failures": [
+        "fetch failed"
+      ]
+    },
+    {
+      "profile": "eval",
+      "seed": 71,
+      "count": 300,
+      "riders": 100,
+      "capacity": 2,
+      "workers": 1,
+      "customers": 1,
+      "restaurants": 1,
+      "extra_restaurant_status_calls": 200,
+      "http_429_count": 0,
+      "rate_limits": true,
+      "period": 0,
+      "environment": "darwin arm64 v23.10.0",
+      "commit": "e645c641de92d7cf87b91453fbe16f4a16e17021",
+      "at_boundary": {
+        "paid": 0,
+        "ready": 0,
+        "offered": 0,
+        "accepted": 0,
+        "delivered": 0,
+        "cancelled": 0,
+        "waiting": 0,
+        "in_progress": 0,
+        "timed_out": 0,
+        "submitted": 0,
+        "failed": 0,
+        "elapsed_s": 0.4
+      },
+      "final": {
+        "paid": 300,
+        "ready": 300,
+        "offered": 300,
+        "accepted": 300,
+        "delivered": 300,
+        "cancelled": 0,
+        "waiting": 0,
+        "in_progress": 0,
+        "timed_out": 0,
+        "submitted": 300,
+        "failed": 0,
+        "elapsed_s": 43.52
+      },
+      "drain_s": 43.52,
+      "completed_per_s": 6.893382352941176,
+      "api_ms": {
+        "n": 12018,
+        "p50": 66.2289579999997,
+        "p95": 1563.025,
+        "p99": 2349.5454579999996
+      },
+      "endpoint_ms": {
+        "/api/eval/actors": {
+          "n": 1,
+          "p50": 233.86341700000003,
+          "p95": 233.86341700000003,
+          "p99": 233.86341700000003
+        },
+        "/api/riders/:id/location": {
+          "n": 879,
+          "p50": 101.33229100000244,
+          "p95": 1416.6042500000003,
+          "p99": 1492.769459
+        },
+        "/api/orders": {
+          "n": 300,
+          "p50": 1988.186083,
+          "p95": 2803.4155410000003,
+          "p99": 2850.2268750000003
+        },
+        "/api/riders/:id/offers": {
+          "n": 8830,
+          "p50": 61.16120800000135,
+          "p95": 244.5862500000003,
+          "p99": 1687.954833
+        },
+        "/api/payments/webhook": {
+          "n": 300,
+          "p50": 1093.587,
+          "p95": 1252.7782500000003,
+          "p99": 1294.2658749999996
+        },
+        "/api/orders/:id/status": {
+          "n": 1400,
+          "p50": 1122.2539580000002,
+          "p95": 2152.3356670000003,
+          "p99": 2358.6811249999996
+        },
+        "/api/orders/:id/track": {
+          "n": 8,
+          "p50": 468.71508300000005,
+          "p95": 580.9772499999999,
+          "p99": 580.9772499999999
+        },
+        "/api/riders/:id/offers/:id/accept": {
+          "n": 300,
+          "p50": 165.9841669999987,
+          "p95": 331.9327089999988,
+          "p99": 392.74483299999883
+        }
+      },
+      "estimated_eligible_ready_offer_ms": {
+        "n": 300,
+        "p50": 4341.917,
+        "p95": 8074.767,
+        "p99": 8822.671
+      },
+      "ready_offer_ms": {
+        "n": 300,
+        "p50": 4341.917,
+        "p95": 14564.11,
+        "p99": 15312.014
+      },
+      "ready_accept_ms": {
+        "n": 300,
+        "p50": 4893.576,
+        "p95": 15026.939,
+        "p99": 15895.862
+      },
+      "ping_sse_ms": {
+        "n": 23,
+        "p50": 380,
+        "p95": 741,
+        "p99": 798
+      },
+      "queue_lag_ms": {
+        "n": 35,
+        "p50": 684.939,
+        "p95": 4971.826,
+        "p99": 5804.667
+      },
+      "peak_held": 200,
+      "retries": 0,
+      "faults": false,
+      "ignored_offers": 0,
+      "violations": [],
+      "failures": []
+    }
+  ],
+  "worker_observations": {
+    "samples": 28,
+    "max_dispatch_pool_waiting": 0,
+    "max_dispatch_checkout_ms": 0.96,
+    "peak_loop_ms": 78
+  },
+  "webhooks": {
+    "forged": [
+      401,
+      "INVALID_SIGNATURE"
+    ],
+    "stale": [
+      401,
+      "INVALID_SIGNATURE"
+    ]
+  },
+  "stream_query_token_http": 200,
+  "sse": {
+    "http": 200,
+    "seconds": 600.145,
+    "heartbeats": 40
+  }
+}
