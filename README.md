@@ -2,7 +2,7 @@
 
 A PostgreSQL-backed food delivery API. Restaurants mark paid orders READY, workers reserve a nearby rider's slot, and riders have 30 seconds to accept. Customers can watch the delivery over SSE.
 
-**Local Compose API** [health](http://127.0.0.1:4318/health/ready) · [interactive API](http://127.0.0.1:4318/docs) · [OpenAPI](docs/openapi.json). Public API and GitHub publication are pending. The local walkthrough creates synthetic actors and delivers an order.
+**Live API** · [Health](https://tomato-live-w9o3.onrender.com/health/ready) · [Interactive API](https://tomato-live-w9o3.onrender.com/docs) · [OpenAPI](docs/openapi.json)
 
 ```sh
 npm ci
@@ -127,6 +127,11 @@ All eight local profiles ran on application commit `29076cc` with two workers. E
 | hotspot-surge | 300/300 | 77.6 | 9643.1 | 9795.7 | 110.0 (20) |
 | faults | 8/8 | 17.5 | 102.3 | 30423.5 | 71.0 (22) |
 | single-burst | 300/300 | 133.2 | 9635.2 | 9722.7 | 97.0 (18) |
+| Render live eval | 268/300 | 3797.2 | 178897.9 | 181198.1 | 7418.0 (20) |
+
+The public evaluation ran on commit `6742360` with one free worker. At the final sample (314.136 seconds), six orders were waiting and 26 were in progress. The harness exited 1 for incomplete delivery. Across 14,976 HTTP responses, API p95 was 3728.5 ms with zero 429s, recorded request failures or observed invariant violations. [Live run output](docs/verification/6742360-live-eval.json)
+
+The public delivery demo and timeout/reoffer demo reached DELIVERED. A single bearer-authenticated SSE connection returned HTTP 200 and received 40 heartbeats over 600.132 seconds.
 
 The separate lock experiment measured location ping p95 of 19.5 ms with the order locked and 3.5 ms unlocked (40 samples each). The observer saw 0 lock waits in the locked case.
 
@@ -134,4 +139,4 @@ With rate limiting enabled, one restaurant accepted and marked READY all 300 ord
 
 PostGIS passed 16 integration tests and four bonus tests. Deadline, recovery, proxy and mutation checks also passed. Run `scripts/verify-release.sh` to reproduce the suite.
 
-DISPATCH_TIMEOUT_SECONDS defaults to 900. Each READY order stores its deadline. A failed dispatch releases its reservation, records refund review for a paid order and stays visible to operations. For supported pricing shapes, proxy configuration and worker recovery see the [API contract](docs/api.md) and [runbook](docs/operations.md). Public link and external model verification require a deployed service and credentials.
+DISPATCH_TIMEOUT_SECONDS defaults to 900. Each READY order stores its deadline. A failed dispatch releases its reservation, records refund review for a paid order and stays visible to operations. For supported pricing shapes, proxy configuration and worker recovery see the [API contract](docs/api.md) and [runbook](docs/operations.md). Both live support questions used deterministic mode. External model access is unverified.
