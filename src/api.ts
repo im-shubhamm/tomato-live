@@ -124,13 +124,49 @@ export const spec = {
   paths: {} as Record<string, Record<string, unknown>>,
 };
 const limits = process.env.ENABLE_RATE_LIMIT === "true";
+type LimitWaiter = {
+  resolve: (n: number) => void;
+  reject: (e: unknown) => void;
+};
+let pendingLimits = new Map<string, LimitWaiter[]>();
+let flushTimer: NodeJS.Timeout | undefined;
+
+async function flushLimits() {
+  const batch = pendingLimits;
+  pendingLimits = new Map();
+  flushTimer = undefined;
+  try {
+    const keys = [...batch.keys()].sort();
+    const counts = keys.map((key) => batch.get(key)!.length);
+    const result = await pool.query(
+      `INSERT INTO buckets(key,period,n)
+       SELECT key,floor(extract(epoch FROM statement_timestamp())/60),n
+       FROM unnest($1::text[],$2::int[]) AS requests(key,n) ORDER BY key
+       ON CONFLICT(key) DO UPDATE SET period=excluded.period,
+         n=CASE WHEN buckets.period=excluded.period THEN buckets.n+excluded.n ELSE excluded.n END
+       RETURNING key,n`,
+      [keys, counts],
+    );
+    for (const row of result.rows) {
+      const waiters = batch.get(row.key)!;
+      waiters.forEach((w, i) => w.resolve(row.n - waiters.length + i + 1));
+    }
+  } catch (error) {
+    for (const waiters of batch.values())
+      for (const w of waiters) w.reject(error);
+  }
+}
+
 async function limit(key: string, max: number) {
   if (!limits) return;
-  const r = await pool.query(
-    `INSERT INTO buckets VALUES($1,floor(extract(epoch FROM clock_timestamp())/60),1) ON CONFLICT(key) DO UPDATE SET period=excluded.period,n=CASE WHEN buckets.period=excluded.period THEN buckets.n+1 ELSE 1 END RETURNING n`,
-    [key],
-  );
-  if (r.rows[0].n > max) fail(429, "RATE_LIMITED");
+  const count = await new Promise<number>((resolve, reject) => {
+    const waiter = { resolve, reject };
+    const waiters = pendingLimits.get(key);
+    if (waiters) waiters.push(waiter);
+    else pendingLimits.set(key, [waiter]);
+    flushTimer ??= setTimeout(() => void flushLimits(), 5);
+  });
+  if (count > max) fail(429, "RATE_LIMITED");
 }
 type Handler = (r: Request, a: Actor, res: Response) => Promise<unknown>;
 function path(

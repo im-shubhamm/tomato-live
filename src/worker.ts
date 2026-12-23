@@ -1,4 +1,13 @@
-import { DB, order, pool, radius, spatial, tx, uid } from "./core";
+import {
+  DB,
+  dispatchPool,
+  order,
+  pool,
+  radius,
+  spatial,
+  tx,
+  uid,
+} from "./core";
 import { pressure, surge } from "./surge";
 import { refreshRoute, event, drainLocations } from "./tracking";
 import { capacityLock } from "./orders";
@@ -10,8 +19,6 @@ const dist =
   spatial === "postgis"
     ? "ST_Distance(p.point,ST_SetSRID(ST_MakePoint($2,$1),4326)::geography)"
     : "earth_distance(ll_to_earth(p.lat,p.lng),ll_to_earth($1,$2))";
-const free =
-  "EXISTS(SELECT 1 FROM slots s WHERE s.rider_id=p.rider_id AND s.order_id IS NULL AND s.offer_id IS NULL)";
 export async function processJob(db: DB, id: string, token: string) {
   const o = await order(db, id, true);
   const job = (
@@ -87,7 +94,10 @@ export async function processJob(db: DB, id: string, token: string) {
   }
   const candidates = (
     await db.query(
-      `SELECT p.rider_id,${dist} AS distance FROM positions p WHERE ${geoCondition} AND ${free} AND last_seen_at>clock_timestamp()-interval '60 seconds' AND NOT EXISTS(SELECT 1 FROM offers f WHERE f.order_id=$4 AND f.round=$5 AND f.rider_id=p.rider_id) ORDER BY distance,${surge ? "(SELECT count(*) FROM slots load WHERE load.rider_id=p.rider_id AND num_nonnulls(load.order_id,load.offer_id)>0)," : ""}p.rider_id LIMIT 16`,
+      `WITH supply AS MATERIALIZED (
+       SELECT rider_id,count(*) FILTER (WHERE order_id IS NOT NULL OR offer_id IS NOT NULL) AS held
+       FROM slots GROUP BY rider_id HAVING bool_or(order_id IS NULL AND offer_id IS NULL)
+       ) SELECT p.rider_id,${dist} AS distance FROM positions p JOIN supply USING (rider_id) WHERE ${geoCondition} AND last_seen_at>clock_timestamp()-interval '60 seconds' AND NOT EXISTS(SELECT 1 FROM offers f WHERE f.order_id=$4 AND f.round=$5 AND f.rider_id=p.rider_id) ORDER BY distance,${surge ? "supply.held," : ""}p.rider_id LIMIT 16`,
       [o.pickup.lat, o.pickup.lng, radius, id, job.round],
     )
   ).rows;
@@ -166,29 +176,60 @@ export async function worker() {
 async function dispatchWorker() {
   const id = uid();
   let maintenance = 0;
+  let loopMs = 0;
   while (!stopping) {
+    const started = performance.now();
     try {
       if (Date.now() > maintenance) {
-        await tx(pressure);
-        await pool.query(
+        // Sample checkout latency without holding either resource during the other probe.
+        for (const [name, connections] of [
+          ["api", pool],
+          ["dispatch", dispatchPool],
+        ] as const) {
+          const waiting = connections.waitingCount;
+          const probeStart = performance.now();
+          void connections
+            .connect()
+            .then((db) => {
+              db.release();
+              console.log(
+                JSON.stringify({
+                  event: "pool_sample",
+                  name,
+                  waiting,
+                  checkout_ms: +(performance.now() - probeStart).toFixed(2),
+                }),
+              );
+            })
+            .catch(() => console.error("pool probe timed out"));
+        }
+        console.log(
+          JSON.stringify({
+            event: "dispatch_loop_sample",
+            peak_work_ms: loopMs,
+          }),
+        );
+        loopMs = 0;
+        await tx(pressure, dispatchPool);
+        await dispatchPool.query(
           "INSERT INTO heartbeat VALUES($1,clock_timestamp()) ON CONFLICT(id) DO UPDATE SET at=excluded.at",
           [id],
         );
-        await pool.query(
+        await dispatchPool.query(
           "DELETE FROM events WHERE at<clock_timestamp()-interval '24 hours'",
         );
-        await pool.query(
+        await dispatchPool.query(
           "DELETE FROM heartbeat WHERE at<clock_timestamp()-interval '1 day'",
         );
         maintenance = Date.now() + 5000;
       }
       const claim =
-        await pool.query(`WITH due AS (SELECT j.order_id FROM jobs j ${surge ? "JOIN orders o ON o.id=j.order_id LEFT JOIN zone_pressure z ON z.zone=dispatch_zone((o.pickup->>'lat')::float8,(o.pickup->>'lng')::float8)" : ""} WHERE run_at<=clock_timestamp() ORDER BY run_at ${surge ? "- CASE WHEN z.hot THEN interval '400 milliseconds' ELSE interval '0 seconds' END" : ""} LIMIT 8 FOR UPDATE OF j SKIP LOCKED)
+        await dispatchPool.query(`WITH due AS (SELECT j.order_id FROM jobs j ${surge ? "JOIN orders o ON o.id=j.order_id LEFT JOIN zone_pressure z ON z.zone=dispatch_zone((o.pickup->>'lat')::float8,(o.pickup->>'lng')::float8)" : ""} WHERE run_at<=clock_timestamp() ORDER BY run_at ${surge ? "- CASE WHEN z.hot THEN interval '400 milliseconds' ELSE interval '0 seconds' END" : ""} LIMIT 8 FOR UPDATE OF j SKIP LOCKED)
  UPDATE jobs j SET token=gen_random_uuid(),run_at=clock_timestamp()+interval '8 seconds' FROM due WHERE j.order_id=due.order_id RETURNING j.order_id,j.token`);
       await Promise.all(
         claim.rows.map(async (j) => {
           try {
-            await tx((db) => processJob(db, j.order_id, j.token));
+            await tx((db) => processJob(db, j.order_id, j.token), dispatchPool);
           } catch (e) {
             console.error(
               JSON.stringify({
@@ -197,7 +238,7 @@ async function dispatchWorker() {
                 code: (e as { code?: string }).code,
               }),
             );
-            await pool.query(
+            await dispatchPool.query(
               "UPDATE jobs SET token=NULL,reason='ERROR',failures=failures+1,run_at=clock_timestamp()+least(30,1+failures)*interval '1 second' WHERE order_id=$1 AND token=$2",
               [j.order_id, j.token],
             );
@@ -207,6 +248,8 @@ async function dispatchWorker() {
       if (claim.rowCount === 8) continue;
     } catch {
       console.error("worker database unavailable");
+    } finally {
+      loopMs = Math.max(loopMs, Math.round(performance.now() - started));
     }
     await new Promise((r) => setTimeout(r, 100 + Math.random() * 100));
   }

@@ -1,5 +1,5 @@
 import { app, spec } from "./api";
-import { migrate, pool, token } from "./core";
+import { dispatchPool, migrate, pool, token } from "./core";
 import { listen, stopListen } from "./tracking";
 import { worker, stopWorker } from "./worker";
 async function main() {
@@ -37,6 +37,7 @@ async function main() {
     await stopListen();
     await new Promise<void>((r) => (server ? server.close(() => r()) : r()));
     await job;
+    await dispatchPool.end();
     await pool.end();
   }
   process.once("SIGTERM", () => void close());

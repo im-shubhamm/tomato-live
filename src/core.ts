@@ -1,6 +1,6 @@
 import { Pool, PoolClient } from "pg";
 import { readFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
+import { createSecretKey, randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 export type DB = PoolClient;
@@ -10,7 +10,7 @@ function required(name: string, min = 1) {
   return v;
 }
 export const secret = required("WEBHOOK_SECRET"),
-  jwtKey = required("JWT_SECRET", 32);
+  jwtKey = createSecretKey(Buffer.from(required("JWT_SECRET", 32)));
 export const spatial = z
   .enum(["postgis", "earthdistance"])
   .parse(process.env.SPATIAL_ENGINE || "postgis");
@@ -26,17 +26,24 @@ export const dispatchSeconds = z.coerce
   .max(604800)
   .parse(process.env.DISPATCH_TIMEOUT_SECONDS || 900);
 export const database = required("DATABASE_URL");
-export const pool = new Pool({
+const connectionOptions = {
   connectionString: database,
-  max: 16,
   connectionTimeoutMillis: 5000,
   statement_timeout: 10000,
   idle_in_transaction_session_timeout: 15000,
-});
+};
+export const pool = new Pool({ ...connectionOptions, max: 12 });
+export const dispatchPool = new Pool({ ...connectionOptions, max: 8 });
+dispatchPool.on("error", () =>
+  console.error("dispatch database connection lost"),
+);
 pool.on("error", () => console.error("database connection lost"));
-export async function tx<T>(f: (db: DB) => Promise<T>): Promise<T> {
+export async function tx<T>(
+  f: (db: DB) => Promise<T>,
+  connections = pool,
+): Promise<T> {
   for (let attempt = 0; ; attempt++) {
-    const db = await pool.connect();
+    const db = await connections.connect();
     try {
       await db.query("BEGIN");
       const result = await f(db);
