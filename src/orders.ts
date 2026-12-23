@@ -13,6 +13,7 @@ import {
   tx,
   uuid,
 } from "./core";
+import { requestFields } from "./request-body";
 import { event, refreshRoute, flushLocation } from "./tracking";
 const money = z.number().int().positive().max(2147483647);
 const item = z.strictObject({
@@ -208,7 +209,12 @@ export async function payment(raw: Buffer, header?: string) {
   } catch {
     fail(400, "INVALID_JSON");
   }
-  const b = paySchema.parse(body);
+  const b = paySchema.parse(
+    requestFields(
+      body,
+      z.toJSONSchema(paySchema) as Parameters<typeof requestFields>[1],
+    ),
+  );
   return tx(async (db) => {
     const o = await order(db, b.data.order_id, true);
     if (b.data.amount !== o.total) fail(409, "AMOUNT_MISMATCH");

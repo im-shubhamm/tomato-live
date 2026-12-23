@@ -4,7 +4,7 @@ const test = require("node:test"),
 const { base, actors, offers, request } = require("../scripts/client.cjs");
 const db = new Pool({ connectionString: process.env.DATABASE_URL });
 test.after(() => db.end());
-test("only configured immediate ingress can supply client IP; bootstrap is limited and webhook skips buckets", async () => {
+test("only configured immediate ingress can supply client IP; bootstrap is exempt and webhook skips buckets", async () => {
   assert.equal(process.env.ENABLE_RATE_LIMIT, "true");
   const trusted = process.env.TRUSTED_PROXY_CIDRS === "127.0.0.1/32";
   await fetch(base + "/health/live", {
@@ -43,6 +43,10 @@ test("only configured immediate ingress can supply client IP; bootstrap is limit
   const batch = await Promise.all(
     Array.from({ length: 31 }, () => request("/api/eval/actors", null, empty)),
   );
-  assert.ok(batch.some((x) => x.http === 429));
-  assert.ok(batch.every((x) => [200, 429].includes(x.http)));
+  assert.ok(batch.every((x) => x.http === 200));
+  assert.equal(
+    (await db.query("SELECT 1 FROM buckets WHERE key LIKE '%:provisionActors'"))
+      .rowCount,
+    0,
+  );
 });

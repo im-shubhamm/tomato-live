@@ -25,6 +25,7 @@ async function main() {
   }
   if (!["worker", "api", "combined"].includes(mode))
     throw Error("Unknown mode");
+  if (process.env.MIGRATE_ON_START === "true") await migrate();
   const server =
     mode === "worker"
       ? undefined

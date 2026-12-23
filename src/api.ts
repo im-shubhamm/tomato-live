@@ -28,6 +28,7 @@ import { snapshot, stream } from "./tracking";
 import { ask, askSchema, delays } from "./support";
 import { requests, examples, errors } from "./contract";
 import { counters } from "./metrics";
+import { requestFields } from "./request-body";
 export const app = express();
 app.disable("x-powered-by");
 const proxies = (process.env.TRUSTED_PROXY_CIDRS || "")
@@ -42,7 +43,28 @@ app.set(
   "trust proxy",
   (address: string, hop: number) => hop === 0 && trustedIngress(address, hop),
 );
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
+  // No request logger precedes this middleware. Remove credentials from both
+  // Express URL fields before routing, including rejected and non-stream URLs.
+  const split = req.url.indexOf("?");
+  if (split >= 0) {
+    const path = req.url.slice(0, split),
+      query = new URLSearchParams(req.url.slice(split + 1));
+    const values = query.getAll("access_token");
+    if (values.length) {
+      query.delete("access_token");
+      const rest = query.toString();
+      req.url = req.originalUrl = path + (rest ? "?" + rest : "");
+      if (
+        req.method === "GET" &&
+        /^\/api\/orders\/[^/]+\/track\/?$/.test(path) &&
+        !req.headers.authorization &&
+        values.length === 1
+      )
+        req.headers.authorization = "Bearer " + values[0];
+    }
+  }
+  res.set("Referrer-Policy", "no-referrer");
   res.locals.id = randomUUID();
   res.set("X-Request-ID", res.locals.id);
   next();
@@ -95,6 +117,7 @@ export const spec = {
   },
   components: {
     securitySchemes: {
+      streamToken: { type: "apiKey", in: "query", name: "access_token" },
       bearer: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
     },
   },
@@ -123,6 +146,7 @@ function path(
     sse?: boolean;
   } = {},
 ) {
+  const inputShape = opts.schema ? z.toJSONSchema(opts.schema) : {};
   const id = url.replace(/:(\w+)/g, "{$1}");
   const parameters: unknown[] = Array.from(url.matchAll(/:(\w+)/g), (m) => ({
     name: m[1],
@@ -146,7 +170,11 @@ function path(
   spec.paths[id][method] = {
     operationId: name,
     parameters,
-    security: opts.anonymous ? [] : [{ bearer: [] }],
+    security: opts.anonymous
+      ? []
+      : opts.sse
+        ? [{ bearer: [] }, { streamToken: [] }]
+        : [{ bearer: [] }],
     ...(opts.schema
       ? {
           requestBody: {
@@ -196,10 +224,10 @@ function path(
     if (name === "provisionActors" && process.env.ENABLE_EVAL !== "true")
       fail(404, "NOT_FOUND");
     const a = opts.anonymous ? undefined : identify(req.get("Authorization"));
-    if (name !== "paymentWebhook")
+    if (name !== "paymentWebhook" && name !== "provisionActors")
       await limit(
         (a?.sub || req.ip) + ":" + name,
-        name === "askSupport" ? 20 : name === "provisionActors" ? 30 : 6000,
+        name === "askSupport" ? 20 : 6000,
       );
     if (method === "post") {
       const hasBody =
@@ -219,6 +247,11 @@ function path(
         ),
       );
     }
+    if (method === "post" && !opts.raw)
+      req.body = requestFields(
+        req.body,
+        inputShape as Parameters<typeof requestFields>[1],
+      );
     const data = await handler(req, a as Actor, res);
     if (!opts.sse) res.status(opts.status || 200).json(data);
   });

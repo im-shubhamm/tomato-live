@@ -130,7 +130,7 @@ All eight local profiles ran on application commit `29076cc` with two workers. E
 
 The separate lock experiment measured location ping p95 of 19.5 ms with the order locked and 3.5 ms unlocked (40 samples each). The observer saw 0 lock waits in the locked case.
 
-With rate limiting enabled, one restaurant accepted and marked READY all 300 orders from one customer. Its 200 extra READY requests received the expected 409 transition conflicts. All 300 orders were delivered and the run recorded zero HTTP 429 responses. Shared per-minute budgets are 6,000 per actor and contract endpoint, 20 for support, and 30 per client IP for evaluator bootstrap. Signed payment webhooks bypass the limiter.
+With rate limiting enabled, one restaurant accepted and marked READY all 300 orders from one customer. Its 200 extra READY requests received the expected 409 transition conflicts. All 300 orders were delivered and the run recorded zero HTTP 429 responses. Shared per-minute budgets are 6,000 per actor and contract endpoint, and 20 for support. Enabled evaluator bootstrap and signed payment webhooks bypass the limiter.
 
 PostGIS passed 16 integration tests and four bonus tests. Deadline, recovery, proxy and mutation checks also passed. Run `scripts/verify-release.sh` to reproduce the suite.
 

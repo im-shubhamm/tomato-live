@@ -2,10 +2,11 @@ services:
   - type: web
     name: tomato-live
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /health/ready
-    preDeployCommand: node dist/main.js migrate
     envVars:
+      - key: MIGRATE_ON_START
+        value: "true"
       - key: DATABASE_URL
         fromDatabase: {name: tomato-db, property: connectionString}
       - key: JWT_SECRET
@@ -13,7 +14,13 @@ services:
       - key: WEBHOOK_SECRET
         sync: false
       - key: ENABLE_EVAL
-        value: "false"
+        value: "true"
+      - key: ENABLE_BATCHING
+        value: "true"
+      - key: ENABLE_SURGE
+        value: "true"
+      - key: ENABLE_RATE_LIMIT
+        value: "true"
       - key: TRUSTED_PROXY_CIDRS
         sync: false
       - key: SPATIAL_ENGINE
@@ -21,4 +28,4 @@ services:
 databases:
   - name: tomato-db
     databaseName: tomato
-    plan: basic-1gb
+    plan: free
