@@ -150,7 +150,20 @@ let stopping = false;
 export function stopWorker() {
   stopping = true;
 }
+async function locationWorker() {
+  while (!stopping) {
+    try {
+      await drainLocations();
+    } catch {
+      console.error("location worker database unavailable");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 export async function worker() {
+  await Promise.all([dispatchWorker(), locationWorker()]);
+}
+async function dispatchWorker() {
   const id = uid();
   let maintenance = 0;
   while (!stopping) {
@@ -169,7 +182,6 @@ export async function worker() {
         );
         maintenance = Date.now() + 5000;
       }
-      await drainLocations();
       const claim =
         await pool.query(`WITH due AS (SELECT j.order_id FROM jobs j ${surge ? "JOIN orders o ON o.id=j.order_id LEFT JOIN zone_pressure z ON z.zone=dispatch_zone((o.pickup->>'lat')::float8,(o.pickup->>'lng')::float8)" : ""} WHERE run_at<=clock_timestamp() ORDER BY run_at ${surge ? "- CASE WHEN z.hot THEN interval '400 milliseconds' ELSE interval '0 seconds' END" : ""} LIMIT 8 FOR UPDATE OF j SKIP LOCKED)
  UPDATE jobs j SET token=gen_random_uuid(),run_at=clock_timestamp()+interval '8 seconds' FROM due WHERE j.order_id=due.order_id RETURNING j.order_id,j.token`);
