@@ -115,19 +115,23 @@ Only tracking history expires automatically after 24 hours. Financial events, id
 
 ## Verification results
 
-| Check | Local result |
-|---|---|
-| Dispatch cutoff | READY with dispatch_status=FAILED, no offers or held slot, admin cancellation. Default 15 minutes. |
-| Minimal order | Restaurant ID and total accepted with seeded dropoff. Unpriced items default to 100 minor units each; the response includes the computed total. |
-| One-customer burst | 300 concurrent creates, one restaurant, 300 deliveries plus 200 repeated status calls with shared limits enabled. |
-| Controlled ping p95, order locked | 97.1 ms before, 5.3 ms after. Sampled lock waits fell from 40/40 to 0/40. |
-| Controlled ping p95, unlocked | 5.6 ms before, 5.0 ms after, 40 samples per run. |
-| Double assignment mutation | Removing the unique order assignment allowed the second rider and failed the assertion. Restoring it passed. |
-| Capacity mutation | Provisioning an extra slot produced two offers for capacity one and failed the assertion. Restoring it passed. |
-| Evaluator and saturation | 300 orders per run. The saturation assertion requires exactly 200 assignments with 100 waiting before releases resume. |
+All eight local profiles ran on application commit `29076cc` with two workers. Each completed every submitted order with zero unexpected API failures and zero observed invariant violations. Latencies below are p95 in milliseconds, rounded to one decimal place. [Raw measurements and test output](docs/verification/29076cc-results.json)
 
-The controlled ping experiment deliberately held the order row for about 80 ms. It establishes a lock dependency under contention. The historical evaluator ping p95 of 189 ms also included connection queuing and other requests. Use each revision's evaluator report to compare end-to-end latencies under load. [Before](docs/verification/ping-before.txt) · [After](docs/verification/ping-final.txt) · [Mutation output](docs/verification/mutations.txt)
+| Profile | Delivered | Location ping | READY to first offer | READY to accept | Ping to SSE (samples) |
+|---|---:|---:|---:|---:|---:|
+| fast | 8/8 | 17.2 | 114.9 | 325.6 | 94.0 (24) |
+| default | 200/200 | 61.7 | 132.9 | 397.4 | 130.0 (24) |
+| eval | 300/300 | 93.4 | 130.5 | 416.6 | 95.0 (24) |
+| saturation | 300/300 | 90.3 | 10041.5 | 10172.4 | 120.0 (22) |
+| bonuses-eval | 300/300 | 49.4 | 131.2 | 412.3 | 63.0 (24) |
+| hotspot-surge | 300/300 | 77.6 | 9643.1 | 9795.7 | 110.0 (20) |
+| faults | 8/8 | 17.5 | 102.3 | 30423.5 | 71.0 (22) |
+| single-burst | 300/300 | 133.2 | 9635.2 | 9722.7 | 97.0 (18) |
 
-Run `scripts/verify-release.sh` on a clean HEAD for tests and all eight load scenarios. It writes logs and JSON metrics to `docs/verification/final/<commit>/`, outside the tracked source tree. The Git note attached to the tested commit contains the final output. Retrieve it with `git notes --ref=verification show HEAD`. Fresh databases preserve earlier runs. The simulator uses public HTTP and SSE, five-second rider movement ticks and an independent SQL invariant observer. The burst profile submits all 300 creates concurrently. The normal evaluator spaces 300 submissions over 120 seconds, then measures its drain.
+The separate lock experiment measured location ping p95 of 19.5 ms with the order locked and 3.5 ms unlocked (40 samples each). The observer saw 0 lock waits in the locked case.
+
+With rate limiting enabled, one restaurant accepted and marked READY all 300 orders from one customer. Its 200 extra READY requests received the expected 409 transition conflicts. All 300 orders were delivered and the run recorded zero HTTP 429 responses. Shared per-minute budgets are 6,000 per actor and contract endpoint, 20 for support, and 30 per client IP for evaluator bootstrap. Signed payment webhooks bypass the limiter.
+
+PostGIS passed 16 integration tests and four bonus tests. Deadline, recovery, proxy and mutation checks also passed. Run `scripts/verify-release.sh` to reproduce the suite.
 
 DISPATCH_TIMEOUT_SECONDS defaults to 900. Each READY order stores its deadline. A failed dispatch releases its reservation, records refund review for a paid order and stays visible to operations. For supported pricing shapes, proxy configuration and worker recovery see the [API contract](docs/api.md) and [runbook](docs/operations.md). Public link and external model verification require a deployed service and credentials.
