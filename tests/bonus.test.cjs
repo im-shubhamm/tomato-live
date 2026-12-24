@@ -114,3 +114,22 @@ test("opposite-side pickup cannot displace the existing dropoff", () => {
     ["a:dropoff", "b:pickup", "b:dropoff"],
   );
 });
+
+test("idle surge pressure decays to zero without blocking worker maintenance", async () => {
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(734821)");
+    await client.query(
+      "INSERT INTO zone_pressure(zone,backlog,free_slots,ratio,hot,at) VALUES ('idle-test',0,0,'5e-324'::float8,true,now())",
+    );
+    await require("../dist/surge").pressure(client);
+    const { rows } = await client.query(
+      "SELECT ratio,hot FROM zone_pressure WHERE zone='idle-test'",
+    );
+    assert.deepEqual(rows, [{ ratio: 0, hot: false }]);
+  } finally {
+    await client.query("ROLLBACK");
+    client.release();
+  }
+});

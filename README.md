@@ -2,7 +2,26 @@
 
 A PostgreSQL-backed food delivery API. Restaurants mark paid orders READY, workers reserve a nearby rider's slot, and riders have 30 seconds to accept. Customers can watch the delivery over SSE.
 
-**Live API** · [Health](https://13-126-33-229.sslip.io/health/ready) · [Interactive API](https://13-126-33-229.sslip.io/docs) · [OpenAPI](docs/openapi.json)
+**AWS Mumbai** · [Live URL](https://13-126-33-229.sslip.io) · [API docs (/docs)](https://13-126-33-229.sslip.io/docs) · [Readiness](https://13-126-33-229.sslip.io/health/ready)
+
+| Live AWS workload | Delivered | READY to offer p95 | Location ping p95 | Ping to SSE p95 | Errors / 429s / invariant violations |
+|---|---:|---:|---:|---:|---:|
+| 300 orders over 120 s | 300/300 | 182 ms | 192 ms | 212 ms | 0 / 0 / 0 |
+| Burst repeat 1 | 300/300 | 87,466 ms | 1,490 ms | 564 ms | 0 / 0 / 0 |
+| Burst repeat 2 | 300/300 | 12,454 ms | 1,126 ms | 2,508 ms | 0 / 0 / 0 |
+| Burst repeat 3 | 300/300 | 12,004 ms | 1,140 ms | 1,597 ms | 0 / 0 / 0 |
+
+The paced run used 100 riders and seed 71 on application commit `e645c64`. It delivered 269 orders by the two-minute boundary and all 300 by 140.2 s. Each burst used one customer, one restaurant, 100 riders per fixture, and 200 extra status calls. [Paced run](docs/verification/e645c64-ec2.json) · [Three burst reports](docs/verification/ec2-burst-repeats.json) · [Final-commit verification](https://github.com/im-shubhamm/tomato-live/releases/tag/ec2-final-checks)
+
+- **Double assignment.** A unique assignment per order and one pending offer per order are database constraints. The accept transaction locks the order and rider capacity row, then converts the reserved slot into an occupied slot. Competing accepts cannot claim the same order or exceed the rider’s slot count.
+- **Late accept.** The server checks the database clock after acquiring the locks. At or after the 30-second deadline, an unaccepted offer returns HTTP 409. The worker releases the reservation and attempts the next eligible rider.
+- **Location scaling.** Each ping upserts one indexed rider position and queues tracking updates in one SQL statement. The worker coalesces updates, PostGIS filters nearby riders, and positions older than 60 seconds become ineligible. The API and dispatcher run in separate containers with separate connection pools.
+
+The public HTTPS endpoint recovered automatically following an in-place EC2 reboot. Both support questions returned HTTP 200 with PLACED and PAYMENT_PENDING when the test provider refused connections (99 and 64 ms), and when it stalled (3.66 and 3.58 s). The API was restored to its normal keyless configuration.
+
+**Verification limits.** Real-provider tool calling and the organizer’s unlock timestamp are unverified. The first historical burst recorded 299 create responses and 299 paid orders for its customer. One fetch failed before a response was recorded. The proxy logged eight canceled tracking streams at teardown. Neither application nor database logs identified the transport cause, and the original client captured no nested error code.
+
+## Local walkthrough
 
 ```sh
 npm ci
@@ -127,15 +146,6 @@ All eight local profiles ran on application commit `e645c64` with two workers. L
 | hotspot-surge | 300/300 | 66.0 | 9765.8 | 9965.3 | 323.0 (24) |
 | faults | 8/8 | 15.4 | 135.7 | 30453.0 | 64.0 (22) |
 | single-burst | 300/300 | 132.5 | 9352.2 | 9511.7 | 174.0 (16) |
-| Render baseline | 268/300 | 3797.2 | 178897.9 | 181198.1 | 7418.0 (20) |
-| Render repeat (aborted) | 1/300 | 7231.2 | 10089.2 | 25502.6 | 9580.0 (6) |
-| Mumbai EC2 | 300/300 | 192.1 | 182.2 | 571.0 | 212.0 (24) |
-
-Mumbai EC2 delivered 269 orders at the two-minute boundary and all 300 after 140.2 seconds. The test recorded zero 429s, unexpected failures or invariant violations. API p95 was 69.2 ms. [Public EC2 run output](docs/verification/e645c64-ec2.json)
-
-The final Render repeat stopped early with response parsing errors. Its latency percentiles cover only the completed samples. [Render repeat output](docs/verification/e645c64-render.json)
-
-The baseline Render evaluation ran on commit `6742360` with one free worker. At the final sample (314.136 seconds), six orders were waiting and 26 were in progress. The harness exited 1 for incomplete delivery. Across 14,976 HTTP responses, API p95 was 3728.5 ms with zero 429s, recorded request failures or observed invariant violations. [Live run output](docs/verification/6742360-live-eval.json)
 
 One EC2 SSE connection stayed open for 600.145 seconds with HTTP 200 and 40 heartbeats. On EC2 the public delivery and timeout/reoffer demos reached DELIVERED. Live batching, surge and support rate-limit checks passed (3/3). Forged and stale webhook fixtures each returned HTTP 401. The first additional all-at-once burst stopped after one client fetch error, with 299 orders submitted and no 429s. The repeat in a separate synthetic neighborhood delivered all 300 and processed all 200 extra status calls with zero 429s. [Live check output](docs/verification/e645c64-ec2-checks.json)
 
@@ -146,3 +156,9 @@ With rate limiting enabled, one restaurant accepted and marked READY all 300 ord
 Native ARM64 PostGIS passed 18 integration tests and four bonus tests. Deadline, recovery, proxy and mutation checks also passed. Run `scripts/verify-release.sh` to reproduce the suite.
 
 DISPATCH_TIMEOUT_SECONDS defaults to 900. Each READY order stores its deadline. A failed dispatch releases its reservation, records refund review for a paid order and stays visible to operations. For supported pricing shapes, proxy configuration and worker recovery see the [API contract](docs/api.md) and [runbook](docs/operations.md). Both live support questions used deterministic mode. External model access is unverified.
+
+## Render history
+
+The final Render repeat stopped early with response parsing errors. Its latency percentiles cover only the completed samples. [Render repeat output](docs/verification/e645c64-render.json)
+
+The baseline Render evaluation ran on commit `6742360` with one free worker. At the final sample (314.136 seconds), six orders were waiting and 26 were in progress. The harness exited 1 for incomplete delivery. Across 14,976 HTTP responses, API p95 was 3728.5 ms with zero 429s, recorded request failures or observed invariant violations. [Live run output](docs/verification/6742360-live-eval.json)

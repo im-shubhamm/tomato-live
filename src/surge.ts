@@ -14,7 +14,7 @@ export async function pressure(db: DB) {
  WHERE last_seen_at>now()-interval '60 seconds' AND num_nonnulls(s.offer_id,s.order_id)=0 GROUP BY 1
  ), zones AS (SELECT zone FROM demand UNION SELECT zone FROM supply UNION SELECT zone FROM zone_pressure),
  observed AS (SELECT z.zone,coalesce(d.n,0) AS backlog,coalesce(s.n,0) AS free_slots,coalesce(d.n,0)::float8/greatest(1,coalesce(s.n,0)) AS raw FROM zones z LEFT JOIN demand d USING(zone) LEFT JOIN supply s USING(zone)),
- smoothed AS (SELECT o.*,CASE WHEN p.ratio IS NULL THEN raw ELSE 0.5*p.ratio+0.5*raw END AS ratio,coalesce(p.hot,false) AS prior FROM observed o LEFT JOIN zone_pressure p USING(zone))
+ smoothed AS (SELECT o.*,CASE WHEN p.ratio IS NULL THEN raw WHEN p.ratio < 1e-12 THEN 0.5*raw ELSE 0.5*p.ratio+0.5*raw END AS ratio,coalesce(p.hot,false) AS prior FROM observed o LEFT JOIN zone_pressure p USING(zone))
  INSERT INTO zone_pressure SELECT zone,backlog,free_slots,ratio,CASE WHEN prior THEN ratio>0.8 ELSE ratio>=1.25 END,clock_timestamp() FROM smoothed
  ON CONFLICT(zone) DO UPDATE SET backlog=excluded.backlog,free_slots=excluded.free_slots,ratio=excluded.ratio,hot=excluded.hot,at=excluded.at`);
 }
